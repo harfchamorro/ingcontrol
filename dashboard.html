@@ -109,6 +109,31 @@
   .resumen-item{background:var(--acero);border-radius:8px;padding:12px;text-align:center;}
   .resumen-item-val{font-size:20px;font-weight:600;font-family:var(--fuente-titulo);}
   .resumen-item-label{font-size:10px;color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  .pestanas{display:flex;gap:.4rem;margin-bottom:1.25rem;border-bottom:2px solid var(--borde);overflow-x:auto;}
+  .pestana{font:inherit;font-weight:600;font-size:1rem;color:var(--tinta-suave);background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.6rem .9rem;cursor:pointer;white-space:nowrap;}
+  .pestana[aria-current]{color:var(--tinta);border-bottom-color:var(--azul);}
+  .chip{font:inherit;font-size:.9rem;font-weight:500;color:var(--tinta-suave);background:var(--papel);border:1px solid var(--borde);border-radius:999px;padding:.4rem .85rem;min-height:38px;cursor:pointer;}
+  .chip[aria-current]{background:var(--azul);border-color:var(--azul);color:#fff;}
+  .filtro-periodo{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:.8rem 1rem;margin-bottom:.75rem;}
+  .filtro-periodo .modo{display:flex;gap:.4rem;}
+  .filtro-periodo .campos{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+  .filtro-periodo .campos[hidden]{display:none;}
+  .filtro-periodo label{display:flex;align-items:center;gap:.4rem;font-weight:600;}
+  .filtro-periodo .btn{margin-left:auto;}
+  .aviso-info{padding:.7rem .95rem;border-radius:var(--radio);border-left:4px solid var(--azul);background:var(--azul-pal);margin-bottom:1rem;font-size:.92rem;}
+  .stat-nota{font-size:.78rem;color:var(--tinta-suave);margin-top:2px;}
+  .stats-periodo{grid-template-columns:repeat(3,1fr) !important;}
+  .mini-titulo{font-size:.75rem;color:var(--tinta-suave);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;text-align:center;}
+  .leyenda{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.78rem;color:var(--tinta-suave);margin:-6px 0 6px;}
+  .leyenda i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px;}
+  .carga-barra{position:relative;height:10px;background:var(--acero);border:1px solid var(--borde);border-radius:5px;overflow:hidden;}
+  .carga-barra>div{position:absolute;top:0;left:0;height:100%;}
+  .carga-datos{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;color:var(--tinta-suave);margin-top:4px;font-variant-numeric:tabular-nums;}
+  .carga-datos b{color:var(--tinta);font-weight:600;}
+  section[hidden]{display:none;}
+  @media (max-width:760px){.filtro-periodo .btn{margin-left:0;width:100%;}.stats-periodo{grid-template-columns:1fr !important;}}
+  #panel-actual .stats-row{grid-template-columns:repeat(5,1fr);}
+  @media (max-width:760px){#panel-actual .stats-row{grid-template-columns:repeat(2,1fr);}}
 </style>
 <link rel="stylesheet" href="assets/estilos.css">
 <script src="assets/app.js"></script>
@@ -123,117 +148,129 @@
   <div class="page-header">
     <div>
       <div class="page-title">Dashboard</div>
-      <div class="page-sub" id="periodo-label">Cargando...</div>
-    </div>
-    <div class="filters">
-      <select class="filter" id="filtro-mes" onchange="recargar()">
-        <option value="1">Enero</option>
-        <option value="2">Febrero</option>
-        <option value="3">Marzo</option>
-        <option value="4" selected>Abril</option>
-        <option value="5">Mayo</option>
-        <option value="6">Junio</option>
-        <option value="7">Julio</option>
-        <option value="8">Agosto</option>
-        <option value="9">Septiembre</option>
-        <option value="10">Octubre</option>
-        <option value="11">Noviembre</option>
-        <option value="12">Diciembre</option>
-      </select>
-      <select class="filter" id="filtro-anio" onchange="recargar()">
-        <option value="2025">2025</option>
-        <option value="2026" selected>2026</option>
-      </select>
-      <button class="btn-refresh" onclick="recargar()">↻ Actualizar</button>
+      <div class="page-sub">Métricas del departamento de ingeniería</div>
     </div>
   </div>
 
-  <!-- STATS GENERALES -->
-  <div class="stats-row">
-    <div class="stat-card"><div class="stat-label">Ingenieros activos</div><div class="stat-value green" id="s-ingenieros">—</div></div>
-    <div class="stat-card"><div class="stat-label">Proyectos activos</div><div class="stat-value purple" id="s-proyectos">—</div></div>
-    <div class="stat-card"><div class="stat-label">En cotización</div><div class="stat-value yellow" id="s-cotizacion">—</div></div>
-    <div class="stat-card">
-      <div class="stat-label">Horas este mes</div>
-      <div class="stat-value green" id="s-horas-mes">—</div>
-      <div style="font-size:10px;color:var(--tinta-suave);margin-top:2px;">de <span id="s-horas-mes-proy" style="color:var(--azul-medio);">—</span> proyectadas</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Horas esta semana</div>
-      <div class="stat-value purple" id="s-horas-semana">—</div>
-      <div style="font-size:10px;color:var(--tinta-suave);margin-top:2px;">de <span id="s-horas-semana-proy" style="color:var(--azul-medio);">—</span> proyectadas</div>
-    </div>
-    <div class="stat-card"><div class="stat-label">Registros hoy</div><div class="stat-value yellow" id="s-hoy">—</div></div>
+  <div class="pestanas" role="tablist">
+    <button class="pestana" id="tab-actual" role="tab" aria-current="page" onclick="verPestana('actual')">Estado actual</button>
+    <button class="pestana" id="tab-periodo" role="tab" onclick="verPestana('periodo')">Por periodo</button>
   </div>
 
-  <!-- HORAS POR DEPARTAMENTO + CARGA INGENIEROS -->
-  <div class="grid2">
-    <div class="card">
-      <div class="card-title">Horas por departamento solicitante</div>
-      <div id="dept-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
-        <div>
-          <div style="font-size:10px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Horas ejecutadas</div>
-          <div class="chart-wrap" style="height:160px;">
-            <canvas id="chart-dept" role="img" aria-label="Horas por departamento"></canvas>
-          </div>
+  <!-- ================= ESTADO ACTUAL (acumulado, sin filtro) ================= -->
+  <section id="panel-actual">
+    <div class="aviso-info">Acumulado hasta hoy. Solo cuenta proyectos abiertos (en curso, cotización o pausados) y los ingenieros asignados a cada uno.</div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Ingenieros activos</div><div class="stat-value" id="s-ingenieros">—</div></div>
+      <div class="stat-card"><div class="stat-label">Proyectos en curso</div><div class="stat-value purple" id="s-proyectos">—</div></div>
+      <div class="stat-card"><div class="stat-label">En cotización</div><div class="stat-value yellow" id="s-cotizacion">—</div></div>
+      <div class="stat-card">
+        <div class="stat-label">Horas esta semana</div>
+        <div class="stat-value purple" id="s-horas-semana">—</div>
+        <div class="stat-nota">de <span id="s-horas-semana-proy">—</span> de capacidad</div>
+      </div>
+      <div class="stat-card"><div class="stat-label">Registros hoy</div><div class="stat-value yellow" id="s-hoy">—</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Carga laboral por ingeniero</div>
+        <div class="leyenda">
+          <span><i style="background:var(--azul)"></i>Ejecutado</span>
+          <span><i style="background:var(--acero);border:1px solid var(--borde)"></i>Por ejecutar</span>
+          <span><i style="background:var(--rojo)"></i>Se pasó de lo proyectado</span>
         </div>
-        <div>
-          <div style="font-size:10px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Proyectos activos</div>
-          <div class="chart-wrap" style="height:160px;">
-            <canvas id="chart-dept-proy" role="img" aria-label="Proyectos por departamento"></canvas>
-          </div>
+        <div id="ing-list"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Avance por proyecto (proyectado vs real)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Proyecto</th><th>Tipo</th><th>Fases</th><th>Proyectado</th><th>Real</th><th>Avance</th><th>Desviación</th></tr>
+            </thead>
+            <tbody id="tabla-proyectado">
+              <tr><td colspan="7" class="loading-text"><span class="spinner"></span>Cargando...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Carga laboral por ingeniero</div>
-      <div id="ing-list"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
-    </div>
-  </div>
-
-  <!-- ACTIVIDADES + PROYECTADO VS REAL -->
-  <div class="grid2">
-    <div class="card">
-      <div class="card-title">Horas por actividad este mes</div>
-      <div id="act-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Proyectado vs real por proyecto</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Proyecto</th>
-              <th>Tipo</th>
-              <th>Fases</th>
-              <th>Proyectado</th>
-              <th>Real</th>
-              <th>Avance</th>
-              <th>Desviación</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-proyectado">
-            <tr><td colspan="5" class="loading-text"><span class="spinner"></span>Cargando...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- INFORME DIARIO + MENSUAL -->
-  <div class="grid2" style="margin-top:20px;">
     <div class="card">
       <div class="card-title">Ejecución de hoy</div>
       <div id="informe-diario"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
     </div>
+  </section>
+
+  <!-- ================= POR PERIODO (con filtro) ================= -->
+  <section id="panel-periodo" hidden>
+    <div class="filtro-periodo">
+      <div class="modo">
+        <button class="chip" id="modo-mes" aria-current="true" onclick="cambiarModo('mes')">Por mes</button>
+        <button class="chip" id="modo-rango" onclick="cambiarModo('rango')">Por rango de fechas</button>
+      </div>
+      <div class="campos" id="campos-mes">
+        <select class="filter" id="filtro-mes" aria-label="Mes">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+        <select class="filter" id="filtro-anio" aria-label="Año"></select>
+      </div>
+      <div class="campos" id="campos-rango" hidden>
+        <label>Desde <input type="date" id="filtro-desde"></label>
+        <label>Hasta <input type="date" id="filtro-hasta"></label>
+      </div>
+      <button class="btn btn-primary" onclick="cargarPeriodo()">Aplicar</button>
+    </div>
+    <div class="page-sub" id="periodo-label" style="margin-bottom:1rem;">—</div>
+
+    <div class="stats-row stats-periodo">
+      <div class="stat-card">
+        <div class="stat-label">Horas registradas</div>
+        <div class="stat-value" id="s-horas-mes">—</div>
+        <div class="stat-nota">de <span id="s-horas-mes-proy">—</span> de capacidad del equipo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uso de la capacidad</div>
+        <div class="stat-value purple" id="s-uso">—</div>
+        <div class="stat-nota">horas registradas ÷ capacidad</div>
+      </div>
+      <div class="stat-card"><div class="stat-label">Registros</div><div class="stat-value yellow" id="s-registros-periodo">—</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Horas por departamento solicitante</div>
+        <div class="stat-nota" style="margin:-8px 0 12px;">Proy. = total de los proyectos abiertos · Ejec. = horas registradas en el periodo</div>
+        <div id="dept-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+          <div>
+            <div class="mini-titulo">Horas ejecutadas</div>
+            <div class="chart-wrap" style="height:160px;"><canvas id="chart-dept" role="img" aria-label="Horas por departamento"></canvas></div>
+          </div>
+          <div>
+            <div class="mini-titulo">Proyectos activos</div>
+            <div class="chart-wrap" style="height:160px;"><canvas id="chart-dept-proy" role="img" aria-label="Proyectos por departamento"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Horas por actividad</div>
+        <div id="act-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+      </div>
+    </div>
+
     <div class="card">
-      <div class="card-title">Resumen mensual por ingeniero</div>
+      <div class="card-title">Resumen por ingeniero del periodo</div>
       <div id="informe-mensual"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
     </div>
-  </div>
+  </section>
 
 <!-- MODAL DETALLE INGENIERO -->
 <div class="modal-overlay" id="modal-ing">
@@ -322,23 +359,49 @@ const meses = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agos
 const coloresDept = { comercial:'#3A6491', ingenieria:'#00274D', fabricacion:'#B35C00', interno:'#55657A' };
 const avColors = ['av-0','av-1','av-2','av-3','av-4'];
 
+// ---------- Filtro del periodo ----------
+let modoFiltro = 'mes';
+function dos(n){ return String(n).padStart(2,'0'); }
+function rango() {
+  if (modoFiltro === 'rango') {
+    const desde = document.getElementById('filtro-desde').value;
+    const hasta = document.getElementById('filtro-hasta').value || desde;
+    const [a, m] = (desde || '').split('-');
+    return { desde, hasta, mes: parseInt(m) || getMes(), anio: parseInt(a) || getAnio() };
+  }
+  const mes = getMes(), anio = getAnio();
+  const ultimo = new Date(anio, mes, 0).getDate();
+  return { mes, anio, desde: `${anio}-${dos(mes)}-01`, hasta: `${anio}-${dos(mes)}-${dos(ultimo)}` };
+}
+function fechaCO(f){ const [a,m,d] = String(f).split('-'); return `${d}/${m}/${a}`; }
+function textoPeriodo(r){
+  return modoFiltro === 'rango' ? `Del ${fechaCO(r.desde)} al ${fechaCO(r.hasta)}` : `${meses[r.mes]} ${r.anio}`;
+}
+
 async function cargarResumen() {
-  const data = await consultar('resumen_general');
+  const r = rango();
+  const data = await consultar('resumen_general', r);
+  document.getElementById('periodo-label').textContent = textoPeriodo(r) + ' — horas registradas en el periodo';
   if(!data.length) return;
-  const r = data[0];
-  document.getElementById('s-ingenieros').textContent = r.total_ingenieros||0;
-  document.getElementById('s-proyectos').textContent = r.proyectos_activos||0;
-  document.getElementById('s-cotizacion').textContent = r.proyectos_cotizacion||0;
-  document.getElementById('s-horas-mes').textContent = (r.horas_mes_actual||0)+'h';
-  document.getElementById('s-horas-mes-proy').textContent = (r.horas_mes_proyectadas||0)+'h';
-  document.getElementById('s-horas-semana').textContent = (r.horas_semana_actual||0)+'h';
-  document.getElementById('s-horas-semana-proy').textContent = (r.horas_semana_proyectadas||0)+'h';
-  document.getElementById('s-hoy').textContent = r.registros_hoy||0;
-  document.getElementById('periodo-label').textContent = `${meses[getMes()]} ${getAnio()} — métricas del departamento de ingeniería`;
+  const d = data[0];
+  // Estado actual
+  document.getElementById('s-ingenieros').textContent = d.total_ingenieros||0;
+  document.getElementById('s-proyectos').textContent = d.proyectos_activos||0;
+  document.getElementById('s-cotizacion').textContent = d.proyectos_cotizacion||0;
+  document.getElementById('s-horas-semana').textContent = (parseFloat(d.horas_semana_actual)||0)+'h';
+  document.getElementById('s-horas-semana-proy').textContent = (parseFloat(d.horas_semana_proyectadas)||0)+'h';
+  document.getElementById('s-hoy').textContent = d.registros_hoy||0;
+  // Periodo
+  const horas = parseFloat(d.horas_periodo ?? d.horas_mes_actual) || 0;
+  const cap = parseFloat(d.horas_capacidad_periodo ?? d.horas_mes_proyectadas) || 0;
+  document.getElementById('s-horas-mes').textContent = horas+'h';
+  document.getElementById('s-horas-mes-proy').textContent = cap+'h';
+  document.getElementById('s-uso').textContent = cap ? (Math.round(horas/cap*1000)/10)+'%' : '—';
+  document.getElementById('s-registros-periodo').textContent = d.registros_periodo ?? '—';
 }
 
 async function cargarHorasDept() {
-  const data = await consultar('horas_por_departamento', {mes: getMes(), anio: getAnio()});
+  const data = await consultar('horas_por_departamento', rango());
   const container = document.getElementById('dept-bars');
   if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos este período</div>'; return; }
   const maxProy = Math.max(...data.map(d=>parseFloat(d.horas_proyectadas)||0));
@@ -411,53 +474,41 @@ async function cargarHorasDept() {
 }
 
 async function cargarCargaIngenieros() {
-  let data = [];
-  try {
-    const res = await fetch(API, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'carga_ingenieros'})});
-    const d = await res.json();
-    data = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
-  } catch(e) { data = []; }
+  // Acumulado hasta hoy: no depende del filtro del periodo
+  const data = await consultar('carga_ingenieros');
   const container = document.getElementById('ing-list');
   if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos</div>'; return; }
   container.innerHTML = data.map((ing, idx) => {
-    const ejecutadas = parseFloat(ing.horas_ejecutadas_mes)||0;
-    const disponibles = parseFloat(ing.horas_disponibles_mes)||175;
     const proyectadas = parseFloat(ing.horas_proyectadas_total)||0;
-    const proyectos = parseInt(ing.proyectos_activos)||0;
-    const pctEjec = Math.min(Math.round(ejecutadas/disponibles*100), 150);
-    const pctProy = Math.min(Math.round(proyectadas/disponibles*100), 150);
-    const color = pctEjec > 100 ? '#7F0000' : pctEjec > 80 ? '#B35C00' : '#00274D';
-    const iniciales = ing.ingeniero.split(' ').map(n=>n[0]).slice(0,2).join('');
-    return `<div class="ing-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px 0;cursor:pointer;" onclick="verDetalleIng(${ing.id||0}, '${(ing.ingeniero||'').replace(/'/g,"\'")}', '${(ing.cargo||'').replace(/'/g,"\'")}', ${ejecutadas}, ${proyectadas}, ${proyectos})">
+    const ejecutadas  = parseFloat(ing.horas_ejecutadas_acum ?? ing.horas_ejecutadas_mes)||0;
+    const porEjecutar = Math.max(proyectadas - ejecutadas, 0);
+    const proyectos   = parseInt(ing.proyectos_activos)||0;
+    const pct  = proyectadas ? Math.round(ejecutadas/proyectadas*1000)/10 : 0;
+    const pasa = proyectadas > 0 && ejecutadas > proyectadas;
+    const color = pasa ? 'var(--rojo)' : 'var(--azul)';
+    const ancho = Math.min(pct, 100);
+    const iniciales = (ing.ingeniero||'').split(' ').map(n=>n[0]).slice(0,2).join('');
+    const nom = (ing.ingeniero||'').replace(/'/g,"\\'"), car = (ing.cargo||'').replace(/'/g,"\\'");
+    return `<div class="ing-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px 0;cursor:pointer;" onclick="verDetalleIng(${ing.id||0}, '${nom}', '${car}', ${ejecutadas}, ${proyectadas}, ${proyectos})">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="avatar ${avColors[idx%5]}">${iniciales}</div>
         <div class="ing-info">
           <div class="ing-name">${ing.ingeniero}</div>
-          <div class="ing-cargo">${ing.cargo||'—'} · ${proyectos} proyecto${proyectos!==1?'s':''} activo${proyectos!==1?'s':''}</div>
+          <div class="ing-cargo">${ing.cargo||'—'} · ${proyectos} proyecto${proyectos!==1?'s':''} abierto${proyectos!==1?'s':''}</div>
         </div>
         <div class="ing-horas">
-          <div class="ing-real" style="color:${color};">${ejecutadas}h</div>
-          <div class="ing-pct">${pctEjec}% ejecutado</div>
+          <div class="ing-real" style="color:${color};">${pct}%</div>
+          <div class="ing-pct">ejecutado${pasa?' · se pasó':''}</div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:40px;">
-        <div>
-          <div style="font-size:10px;color:var(--tinta-suave);margin-bottom:3px;font-family:var(--fuente-titulo);">EJECUTADO VS DISPONIBLE</div>
-          <div style="height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
-            <div style="width:${Math.min(pctEjec,100)}%;height:100%;background:${color};border-radius:3px;"></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tinta-suave);margin-top:2px;">
-            <span>${ejecutadas}h real</span><span>${disponibles}h disp.</span>
-          </div>
+      <div style="padding-left:40px;">
+        <div class="carga-barra" role="img" aria-label="${ejecutadas} de ${proyectadas} horas ejecutadas">
+          <div style="width:${ancho}%;background:${color};"></div>
         </div>
-        <div>
-          <div style="font-size:10px;color:var(--tinta-suave);margin-bottom:3px;font-family:var(--fuente-titulo);">PROYECTADO TOTAL</div>
-          <div style="height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
-            <div style="width:${Math.min(pctProy,100)}%;height:100%;background:var(--azul-medio);border-radius:3px;"></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tinta-suave);margin-top:2px;">
-            <span>${proyectadas}h proy.</span><span>${pctProy}% carga</span>
-          </div>
+        <div class="carga-datos">
+          <span><b>${ejecutadas}h</b> ejecutadas</span>
+          <span><b>${Math.round(porEjecutar*100)/100}h</b> por ejecutar</span>
+          <span>de <b>${proyectadas}h</b> proyectadas</span>
         </div>
       </div>
     </div>`;
@@ -465,7 +516,7 @@ async function cargarCargaIngenieros() {
 }
 
 async function cargarHorasActividad() {
-  const data = await consultar('horas_por_actividad');
+  const data = await consultar('horas_por_actividad', rango());
   const container = document.getElementById('act-bars');
   if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos este período</div>'; return; }
   const max = Math.max(...data.map(d=>parseFloat(d.horas_reales)||0));
@@ -685,7 +736,7 @@ function renderInformeDiario() {
 async function cargarInformeMensual() {
   let data = [];
   try {
-    const res = await fetch(IC.API+'informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual'})});
+    const res = await fetch(IC.API+'informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual', ...rango()})});
     const d = await res.json();
     data = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
   } catch(e) { data = []; }
@@ -862,22 +913,49 @@ document.addEventListener('click', e => {
   if(e.target === document.getElementById('modal-ing')) cerrarDetalleIng();
 });
 
-async function recargar() {
-  await Promise.all([
-    cargarResumen(),
-    cargarHorasDept(),
-    cargarCargaIngenieros(),
-    cargarHorasActividad(),
-    cargarProyectadoVsReal(),
-    cargarInformeDiario(),
-    cargarInformeMensual()
-  ]);
+async function cargarActual() {
+  await Promise.all([cargarResumen(), cargarCargaIngenieros(), cargarProyectadoVsReal(), cargarInformeDiario()]);
+}
+async function cargarPeriodo() {
+  if (modoFiltro === 'rango') {
+    const d = document.getElementById('filtro-desde').value, h = document.getElementById('filtro-hasta').value;
+    if (!d || !h) { alert('Escoge la fecha desde y la fecha hasta.'); return; }
+    if (h < d) { alert('La fecha hasta no puede ser anterior a la fecha desde.'); return; }
+  }
+  await Promise.all([cargarResumen(), cargarHorasDept(), cargarHorasActividad(), cargarInformeMensual()]);
+}
+async function recargar() { await Promise.all([cargarActual(), cargarPeriodo()]); }
+
+function verPestana(cual) {
+  ['actual','periodo'].forEach(t => {
+    document.getElementById('panel-'+t).hidden = (t !== cual);
+    const b = document.getElementById('tab-'+t);
+    if (t === cual) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  // las gráficas se dibujan en tamaño 0 cuando la pestaña está oculta
+  if (cual === 'periodo') { if (chartDept) chartDept.resize(); if (window.chartDeptProy) window.chartDeptProy.resize(); }
 }
 
-// Set current month
+function cambiarModo(m) {
+  modoFiltro = m;
+  document.getElementById('campos-mes').hidden = (m !== 'mes');
+  document.getElementById('campos-rango').hidden = (m !== 'rango');
+  ['mes','rango'].forEach(x => {
+    const b = document.getElementById('modo-'+x);
+    if (x === m) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current');
+  });
+}
+
+// Inicio: mes y año actuales, años disponibles desde 2026 hasta el siguiente
 const now = new Date();
+const selAnio = document.getElementById('filtro-anio');
+for (let a = 2026; a <= now.getFullYear() + 1; a++) selAnio.add(new Option(a, a));
+selAnio.value = now.getFullYear();
 document.getElementById('filtro-mes').value = now.getMonth()+1;
-document.getElementById('filtro-anio').value = now.getFullYear();
+document.getElementById('filtro-desde').value = `${now.getFullYear()}-${dos(now.getMonth()+1)}-01`;
+document.getElementById('filtro-hasta').value = `${now.getFullYear()}-${dos(now.getMonth()+1)}-${dos(now.getDate())}`;
+document.getElementById('filtro-mes').addEventListener('change', cargarPeriodo);
+selAnio.addEventListener('change', cargarPeriodo);
 
 recargar();
 </script>

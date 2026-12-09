@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingenieros · IngControl</title>
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;}
+  .search-wrap{position:relative;}
+  .search-wrap input{width:280px;}
+  .search-icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--tinta-suave);}
+  table{width:100%;min-width:46rem;font-size:.95rem;}
+  th,td{text-align:left;padding:.6rem .8rem;vertical-align:middle;}
+  .name-cell{display:flex;align-items:center;gap:.7rem;}
+  .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--fuente-titulo);font-weight:700;font-size:.95rem;flex-shrink:0;
+    background:var(--azul-pal);color:var(--azul);border:1px solid var(--borde);}
+  .ing-email{font-size:.85rem;color:var(--tinta-suave);}
+  .badge{display:inline-block;padding:.1rem .45rem;font-size:.78rem;}
+  .badge-active{color:var(--exito);background:var(--exito-pal);}
+  .acciones{display:flex;gap:6px;}
+  .empty,.loading-text{text-align:center;padding:2.5rem;color:var(--tinta-suave);}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:1rem;}
+  .modal-overlay.open{display:flex;}
+  .modal{width:100%;max-width:560px;padding:1.75rem;max-height:95vh;overflow-y:auto;}
+  .modal-title{margin-bottom:1.1rem;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-group{display:flex;flex-direction:column;gap:.3rem;}
+  .form-group.full{grid-column:1/-1;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:1.5rem;}
+  .toast{position:fixed;bottom:24px;right:24px;padding:.8rem 1.1rem;z-index:200;display:none;align-items:center;gap:10px;}
+  .toast.show{display:flex;}
+</style>
+<link rel="stylesheet" href="assets/estilos.css">
+<script src="assets/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="dashboard.html">IngControl<small>Herrajes Andina · Ingenieros</small></a>
+  <nav class="nav" id="menu" aria-label="Menú principal"></nav>
+  <button class="btn btn-primary" onclick="ingAbrirModal()">+ Nuevo ingeniero</button>
+</header>
+
+<div class="container">
+  <div class="page-title">Ingenieros</div>
+  <div class="page-sub">Gestión del equipo del departamento de ingeniería</div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Total ingenieros</div><div class="stat-value" id="ing-stat-total">—</div></div>
+    <div class="stat-card"><div class="stat-label">Horas contrato/mes</div><div class="stat-value" id="ing-stat-horas">—</div></div>
+    <div class="stat-card"><div class="stat-label">Costo promedio/hora</div><div class="stat-value" id="ing-stat-costo">—</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" id="ing-buscar" placeholder="Buscar ingeniero..." oninput="ingFiltrar()" aria-label="Buscar ingeniero"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ingeniero</th><th>Cargo</th><th>Horas/día</th><th>Costo/hora</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="ing-tabla"><tr><td colspan="6" class="loading-text"><span class="spinner"></span>Cargando...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ing">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-ing-title">
+    <div class="modal-title" id="modal-ing-title">Nuevo ingeniero</div>
+    <div class="form-grid">
+      <div class="form-group"><label for="ing-f-nombre">Nombre <span class="required">*</span></label><input type="text" id="ing-f-nombre"></div>
+      <div class="form-group"><label for="ing-f-apellido">Apellido <span class="required">*</span></label><input type="text" id="ing-f-apellido"></div>
+      <div class="form-group full"><label for="ing-f-email">Email <span class="required">*</span></label><input type="email" id="ing-f-email"></div>
+      <div class="form-group full"><label for="ing-f-cargo">Cargo</label>
+        <select id="ing-f-cargo">
+          <option value="">Seleccionar...</option>
+          <option value="Director de ingeniería">Director de ingeniería</option>
+          <option value="Coordinador de ingeniería">Coordinador de ingeniería</option>
+          <option value="Ingeniero 1">Ingeniero 1</option>
+          <option value="Ingeniero 2">Ingeniero 2</option>
+          <option value="Dibujante">Dibujante</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="ing-f-horas">Horas/día</label><input type="number" id="ing-f-horas" value="8.75" step="0.25"></div>
+      <div class="form-group"><label for="ing-f-costo">Costo/hora ($)</label><input type="number" id="ing-f-costo" min="0"></div>
+      <div class="form-group"><label for="ing-f-fecha">Fecha ingreso</label><input type="date" id="ing-f-fecha"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ing')">Cancelar</button>
+      <button class="btn btn-primary" onclick="ingGuardar()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Misma lógica que tenía la sección Ingenieros del index.html anterior (webhook "ingenieros")
+let state = { ingenieros: [], ingEditId: null };
+
+async function api(accion, datos = {}) {
+  return IC.post('ingenieros', { accion, ...datos });
+}
+function fCOP(n){return '$'+Number(n||0).toLocaleString('es-CO');}
+function fFecha(f){return f?String(f).split('T')[0]:'';}
+function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function toast(msg,tipo='success'){
+  const t=document.getElementById('toast');
+  t.textContent=(tipo==='success'?'✓ ':'✗ ')+msg;
+  t.className='toast show '+tipo;
+  setTimeout(()=>t.className='toast',3000);
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+
+async function loadIngenieros() {
+  try {
+    const data = await api('listar');
+    state.ingenieros = IC.lista(data).filter(i => i.activo == 1);
+    ingRenderTabla(state.ingenieros);
+    document.getElementById('ing-stat-total').textContent = state.ingenieros.length;
+    const h = Math.round(state.ingenieros.reduce((s,i)=>s+(parseFloat(i.horas_contrato)||8.75)*22,0));
+    document.getElementById('ing-stat-horas').textContent = h+'h';
+    const p = state.ingenieros.length ? state.ingenieros.reduce((s,i)=>s+(parseFloat(i.costo_hora)||0),0)/state.ingenieros.length : 0;
+    document.getElementById('ing-stat-costo').textContent = fCOP(Math.round(p));
+  } catch(e) {
+    document.getElementById('ing-tabla').innerHTML = '<tr><td colspan="6" class="empty">Error al cargar</td></tr>';
+  }
+}
+
+function ingRenderTabla(lista) {
+  const tb = document.getElementById('ing-tabla');
+  if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">No hay ingenieros</td></tr>'; return; }
+  tb.innerHTML = lista.map(ing => `
+    <tr>
+      <td><div class="name-cell"><div class="avatar">${esc((ing.nombre||'')[0]||'')}${esc((ing.apellido||'')[0]||'')}</div>
+        <div><div style="font-weight:600;">${esc(ing.nombre)} ${esc(ing.apellido)}</div><div class="ing-email">${esc(ing.email)}</div></div></div></td>
+      <td>${esc(ing.cargo||'—')}</td>
+      <td class="num">${ing.horas_contrato||8.75}h</td>
+      <td class="num">${fCOP(ing.costo_hora||0)}</td>
+      <td><span class="badge badge-active">Activo</span></td>
+      <td><div class="acciones"><button class="btn btn-edit btn-sm" onclick="ingAbrirModal(${ing.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="ingEliminar(${ing.id})">Eliminar</button></div></td>
+    </tr>`).join('');
+}
+
+function ingFiltrar(){
+  const q = document.getElementById('ing-buscar').value.toLowerCase();
+  ingRenderTabla(state.ingenieros.filter(i => ((i.nombre||'')+' '+(i.apellido||'')+' '+(i.cargo||'')+' '+(i.email||'')).toLowerCase().includes(q)));
+}
+
+function ingAbrirModal(id=null){
+  state.ingEditId = id;
+  document.getElementById('modal-ing-title').textContent = id ? 'Editar ingeniero' : 'Nuevo ingeniero';
+  if (id) {
+    const i = state.ingenieros.find(x => x.id == id);
+    document.getElementById('ing-f-nombre').value = i.nombre||'';
+    document.getElementById('ing-f-apellido').value = i.apellido||'';
+    document.getElementById('ing-f-email').value = i.email||'';
+    document.getElementById('ing-f-cargo').value = i.cargo||'';
+    document.getElementById('ing-f-horas').value = i.horas_contrato||8.75;
+    document.getElementById('ing-f-costo').value = i.costo_hora||'';
+    document.getElementById('ing-f-fecha').value = fFecha(i.fecha_ingreso);
+  } else {
+    ['ing-f-nombre','ing-f-apellido','ing-f-email','ing-f-costo','ing-f-fecha'].forEach(x => document.getElementById(x).value='');
+    document.getElementById('ing-f-cargo').value = '';
+    document.getElementById('ing-f-horas').value = 8.75;
+  }
+  openModal('modal-ing');
+}
+
+async function ingEliminar(id){
+  if (!confirm('¿Eliminar este ingeniero?')) return;
+  try { await api('eliminar',{id}); toast('Eliminado','success'); loadIngenieros(); }
+  catch(e){ toast('Error','error'); }
+}
+
+async function ingGuardar(){
+  const datos = {
+    nombre: document.getElementById('ing-f-nombre').value.trim(),
+    apellido: document.getElementById('ing-f-apellido').value.trim(),
+    email: document.getElementById('ing-f-email').value.trim(),
+    cargo: document.getElementById('ing-f-cargo').value,
+    horas_contrato: parseFloat(document.getElementById('ing-f-horas').value),
+    costo_hora: parseFloat(document.getElementById('ing-f-costo').value)||0,
+    fecha_ingreso: document.getElementById('ing-f-fecha').value||null
+  };
+  if (!datos.nombre || !datos.apellido || !datos.email) { toast('Nombre, apellido y email son obligatorios','error'); return; }
+  try {
+    if (state.ingEditId) { await api('actualizar',{id:state.ingEditId,...datos}); toast('Actualizado','success'); }
+    else { await api('crear',datos); toast('Creado','success'); }
+    closeModal('modal-ing'); loadIngenieros();
+  } catch(e){ toast('Error al guardar','error'); }
+}
+
+loadIngenieros();
+</script>
+</body>
+</html>

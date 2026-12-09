@@ -4,144 +4,137 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cronograma - IngControl</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:#0f0f11;--surface:#1a1a1f;--surface2:#222228;--border:#2e2e38;
-    --accent:#6ee7b7;--accent2:#818cf8;--text:#f1f1f3;--text2:#8888a0;
-    --danger:#f87171;--warning:#fbbf24;--success:#4ade80;--radius:10px;
-    --info-w:280px;
-  }
+  :root{--info-w:280px;} /* ancho de la columna de nombres del cronograma */
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-  header{border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
-  .logo{font-size:15px;font-weight:600;color:var(--accent);}
-  .logo span{color:var(--text2);font-weight:400;}
+  body{font-family:var(--fuente);background:var(--acero);color:var(--tinta);min-height:100vh;}
+  header{border-bottom:1px solid var(--borde);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--papel);}
+  .logo{font-size:15px;font-weight:600;color:var(--azul);}
+  .logo span{color:var(--tinta-suave);font-weight:400;}
   .nav{display:flex;gap:8px;}
-  .nav a{font-size:13px;color:var(--text2);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
-  .nav a:hover{color:var(--text);background:var(--surface2);}
-  .nav a.active{color:var(--accent);background:rgba(110,231,183,.1);}
+  .nav a{font-size:13px;color:var(--tinta-suave);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
+  .nav a:hover{color:var(--tinta);background:var(--acero);}
+  .nav a.active{color:var(--azul);background:rgba(0,39,77,.1);}
   .container{max-width:1400px;margin:0 auto;padding:32px 24px;}
   .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
   .page-title{font-size:22px;font-weight:600;}
-  .page-sub{font-size:14px;color:var(--text2);margin-top:2px;}
+  .page-sub{font-size:14px;color:var(--tinta-suave);margin-top:2px;}
   .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  select.filter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;}
-  select.filter:focus{border-color:var(--accent2);}
-  .btn{background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;}
-  .btn:hover{border-color:var(--accent);color:var(--accent);}
-  .btn.active-tab{background:rgba(129,140,248,.15);border-color:var(--accent2);color:var(--accent2);}
+  select.filter{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:8px 12px;color:var(--tinta);font-size:13px;font-family:var(--fuente);outline:none;cursor:pointer;}
+  select.filter:focus{border-color:var(--azul-medio);}
+  .btn{background:transparent;border:1px solid var(--borde);border-radius:var(--radio);padding:8px 14px;color:var(--tinta-suave);font-size:13px;font-family:var(--fuente);cursor:pointer;transition:all .15s;}
+  .btn:hover{border-color:var(--azul);color:var(--azul);}
+  .btn.active-tab{background:rgba(58,100,145,.15);border-color:var(--azul-medio);color:var(--azul-medio);}
   .tabs{display:flex;gap:8px;margin-bottom:20px;}
   .legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
-  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tinta-suave);}
   .legend-dot{width:12px;height:12px;border-radius:3px;}
 
-  .gantt-outer{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
-  .stats-mini{display:flex;gap:20px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg);flex-wrap:wrap;}
-  .stat-mini-item{font-size:12px;color:var(--text2);}
-  .stat-mini-item strong{color:var(--text);font-family:'DM Mono',monospace;}
+  .gantt-outer{background:var(--papel);border:1px solid var(--borde);border-radius:14px;overflow:hidden;}
+  .stats-mini{display:flex;gap:20px;padding:14px 20px;border-bottom:1px solid var(--borde);background:var(--acero);flex-wrap:wrap;}
+  .stat-mini-item{font-size:12px;color:var(--tinta-suave);}
+  .stat-mini-item strong{color:var(--tinta);font-family:var(--fuente-titulo);}
 
   /* Gantt table layout */
   .gantt-scroll-wrap{overflow-x:auto;}
-  .gantt-table{border-collapse:collapse;background:var(--surface);}
+  .gantt-table{border-collapse:collapse;background:var(--papel);}
   .gantt-table td,.gantt-table th{padding:0;margin:0;}
 
   /* Header row */
-  .gantt-th-info{background:var(--surface2);border-bottom:1px solid var(--border);border-right:2px solid var(--border);padding:0 16px;height:40px;font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;vertical-align:middle;position:sticky;left:0;z-index:20;}
-  .gantt-th-time{background:var(--surface2);border-bottom:1px solid var(--border);height:40px;position:relative;vertical-align:top;}
-  .gantt-col-label{position:absolute;top:0;height:40px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;border-right:1px solid var(--border);padding:0 4px;text-align:center;overflow:hidden;}
+  .gantt-th-info{background:var(--acero);border-bottom:1px solid var(--borde);border-right:2px solid var(--borde);padding:0 16px;height:40px;font-size:10px;font-family:var(--fuente-titulo);color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;vertical-align:middle;position:sticky;left:0;z-index:20;}
+  .gantt-th-time{background:var(--acero);border-bottom:1px solid var(--borde);height:40px;position:relative;vertical-align:top;}
+  .gantt-col-label{position:absolute;top:0;height:40px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--fuente-titulo);color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.03em;border-right:1px solid var(--borde);padding:0 4px;text-align:center;overflow:hidden;}
 
   /* Project header rows */
-  .gantt-td-proj-info{background:var(--surface2);border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-right:2px solid var(--border);padding:7px 12px 7px 14px;vertical-align:middle;position:sticky;left:0;z-index:10;}
-  .gantt-td-proj-bar{background:var(--surface2);border-bottom:1px solid var(--border);border-top:1px solid var(--border);position:relative;vertical-align:middle;}
+  .gantt-td-proj-info{background:var(--acero);border-bottom:1px solid var(--borde);border-top:1px solid var(--borde);border-right:2px solid var(--borde);padding:7px 12px 7px 14px;vertical-align:middle;position:sticky;left:0;z-index:10;}
+  .gantt-td-proj-bar{background:var(--acero);border-bottom:1px solid var(--borde);border-top:1px solid var(--borde);position:relative;vertical-align:middle;}
 
   /* Phase rows */
-  .gantt-td-fase-info{border-bottom:1px solid rgba(46,46,56,.4);border-right:2px solid var(--border);padding:5px 12px 5px 22px;vertical-align:middle;position:sticky;left:0;z-index:10;background:var(--surface);}
-  .gantt-td-fase-bar{border-bottom:1px solid rgba(46,46,56,.4);position:relative;vertical-align:middle;}
+  .gantt-td-fase-info{border-bottom:1px solid var(--borde);border-right:2px solid var(--borde);padding:5px 12px 5px 22px;vertical-align:middle;position:sticky;left:0;z-index:10;background:var(--papel);}
+  .gantt-td-fase-bar{border-bottom:1px solid var(--borde);position:relative;vertical-align:middle;}
 
   .proj-info-inner{display:flex;align-items:center;gap:8px;}
 
-  .fase-nombre{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .fase-horas{font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;margin-top:1px;}
-  .project-label{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .project-meta{font-size:10px;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fase-nombre{font-size:12px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fase-horas{font-size:10px;color:var(--tinta-suave);font-family:var(--fuente-titulo);margin-top:1px;}
+  .project-label{font-size:12px;font-weight:600;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .project-meta{font-size:10px;color:var(--tinta-suave);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
   .badge-tipo{font-size:9px;padding:2px 6px;border-radius:10px;font-weight:500;flex-shrink:0;}
-  .badge-externo{background:rgba(129,140,248,.15);color:var(--accent2);}
-  .badge-interno{background:rgba(110,231,183,.15);color:var(--accent);}
-  .badge-desarrollo_producto{background:rgba(251,191,36,.15);color:var(--warning);}
-  .badge-licitacion{background:rgba(248,113,113,.15);color:var(--danger);}
-  .badge-edicion_planos{background:rgba(167,139,250,.15);color:#c4b5fd;}
-  .badge-otros{background:rgba(136,136,160,.15);color:var(--text2);}
+  .badge-externo{background:rgba(58,100,145,.15);color:var(--azul-medio);}
+  .badge-interno{background:rgba(0,39,77,.15);color:var(--azul);}
+  .badge-desarrollo_producto{background:rgba(179,92,0,.15);color:var(--alerta);}
+  .badge-licitacion{background:rgba(127,0,0,.15);color:var(--rojo);}
+  .badge-edicion_planos{background:rgba(128,142,164,.15);color:var(--gris-marca);}
+  .badge-otros{background:rgba(85,101,122,.15);color:var(--tinta-suave);}
   .estado-badge{font-size:9px;padding:2px 6px;border-radius:10px;flex-shrink:0;}
-  .estado-activo,.estado-en_curso{background:rgba(110,231,183,.15);color:var(--accent);}
-  .estado-completado{background:rgba(74,222,128,.15);color:var(--success);}
-  .estado-cancelado{background:rgba(248,113,113,.15);color:var(--danger);}
-  .estado-pausado{background:rgba(251,191,36,.15);color:var(--warning);}
-  .estado-cotizacion{background:rgba(129,140,248,.15);color:var(--accent2);}
+  .estado-activo,.estado-en_curso{background:rgba(0,39,77,.15);color:var(--azul);}
+  .estado-completado{background:rgba(27,127,75,.15);color:var(--exito);}
+  .estado-cancelado{background:rgba(127,0,0,.15);color:var(--rojo);}
+  .estado-pausado{background:rgba(179,92,0,.15);color:var(--alerta);}
+  .estado-cotizacion{background:rgba(58,100,145,.15);color:var(--azul-medio);}
 
-  .gantt-bar{position:absolute;height:20px;top:8px;border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:10px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .15s;min-width:4px;z-index:2;}
+  .gantt-bar{position:absolute;height:20px;top:8px;border-radius:4px;display:flex;align-items:center;padding:0 6px;font-size:10px;font-family:var(--fuente-titulo);color:rgba(255,255,255,.95);white-space:nowrap;overflow:hidden;cursor:pointer;transition:filter .15s;min-width:4px;z-index:2;}
   .gantt-bar:hover{filter:brightness(1.15);}
   .gantt-bar-real{position:absolute;height:5px;top:16px;border-radius:3px;z-index:3;pointer-events:none;opacity:.85;}
-  .today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);opacity:.75;z-index:10;pointer-events:none;}
-  .col-sep{position:absolute;top:0;bottom:0;width:1px;background:rgba(46,46,56,.35);z-index:1;}
+  .today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--rojo);opacity:.75;z-index:10;pointer-events:none;}
+  .col-sep{position:absolute;top:0;bottom:0;width:1px;background:rgba(85,101,122,.35);z-index:1;}
 
-  .loading-text{color:var(--text2);font-size:13px;text-align:center;padding:40px;}
-  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle;}
+  .loading-text{color:var(--tinta-suave);font-size:13px;text-align:center;padding:40px;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--borde);border-top-color:var(--azul);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle;}
   @keyframes spin{to{transform:rotate(360deg);}}
 
-  .tooltip{position:fixed;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--text);z-index:1000;pointer-events:none;display:none;max-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
-  .tooltip-title{font-weight:600;margin-bottom:6px;color:var(--accent);}
-  .tooltip-row{display:flex;justify-content:space-between;gap:16px;color:var(--text2);margin-top:3px;}
-  .tooltip-row span:last-child{color:var(--text);font-family:'DM Mono',monospace;}
-  .pct-mini{height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin-top:6px;}
+  .tooltip{position:fixed;background:var(--acero);border:1px solid var(--borde);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--tinta);z-index:1000;pointer-events:none;display:none;max-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .tooltip-title{font-weight:600;margin-bottom:6px;color:var(--azul);}
+  .tooltip-row{display:flex;justify-content:space-between;gap:16px;color:var(--tinta-suave);margin-top:3px;}
+  .tooltip-row span:last-child{color:var(--tinta);font-family:var(--fuente-titulo);}
+  .pct-mini{height:4px;background:var(--acero);border-radius:2px;overflow:hidden;margin-top:6px;}
   .pct-mini-fill{height:100%;border-radius:2px;}
-  .empty-state{text-align:center;padding:60px 20px;color:var(--text2);font-size:13px;}
-  .gantt-bar.atrasada{border:2px dashed var(--danger) !important;opacity:.9;}
-  .gantt-bar.vencida{background:var(--danger) !important;opacity:.9;}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--tinta-suave);font-size:13px;}
+  .gantt-bar.atrasada{border:2px dashed var(--rojo) !important;opacity:.9;}
+  .gantt-bar.vencida{background:var(--rojo) !important;opacity:.9;}
   .atraso-icon{position:absolute;top:-8px;right:-4px;font-size:11px;z-index:10;}
 
   /* Modal de detalle de proyecto */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
-  .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:28px;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(11,27,46,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-box{background:var(--papel);border:1px solid var(--borde);border-radius:16px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:28px;}
   .modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
   .modal-title{font-size:20px;font-weight:600;}
-  .modal-sub{font-size:13px;color:var(--text2);margin-top:2px;}
-  .modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;line-height:1;}
-  .modal-close:hover{color:var(--text);}
+  .modal-sub{font-size:13px;color:var(--tinta-suave);margin-top:2px;}
+  .modal-close{background:none;border:none;color:var(--tinta-suave);font-size:20px;cursor:pointer;padding:4px;line-height:1;}
+  .modal-close:hover{color:var(--tinta);}
   .modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
-  .modal-stat{background:var(--surface2);border-radius:10px;padding:14px;text-align:center;}
-  .modal-stat-val{font-size:22px;font-weight:600;font-family:'DM Mono',monospace;}
-  .modal-stat-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
-  .modal-section-title{font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
-  .modal-fase{background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:8px;}
+  .modal-stat{background:var(--acero);border-radius:10px;padding:14px;text-align:center;}
+  .modal-stat-val{font-size:22px;font-weight:600;font-family:var(--fuente-titulo);}
+  .modal-stat-label{font-size:10px;color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  .modal-section-title{font-size:10px;font-family:var(--fuente-titulo);color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+  .modal-fase{background:var(--acero);border-radius:10px;padding:14px;margin-bottom:8px;}
   .modal-fase-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
   .modal-fase-name{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;}
-  .modal-fase-num{background:var(--bg);border-radius:6px;padding:2px 7px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);}
+  .modal-fase-num{background:var(--acero);border-radius:6px;padding:2px 7px;font-size:11px;font-family:var(--fuente-titulo);color:var(--tinta-suave);}
   .modal-fase-badge{font-size:10px;padding:2px 8px;border-radius:10px;}
-  .modal-fase-badge.pendiente{background:rgba(136,136,160,.15);color:var(--text2);}
-  .modal-fase-badge.en_curso{background:rgba(110,231,183,.15);color:var(--accent);}
-  .modal-fase-badge.completada{background:rgba(74,222,128,.15);color:var(--success);}
-  .modal-fase-alerta{font-size:11px;font-family:'DM Mono',monospace;}
-  .modal-fase-bar-bg{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+  .modal-fase-badge.pendiente{background:rgba(85,101,122,.15);color:var(--tinta-suave);}
+  .modal-fase-badge.en_curso{background:rgba(0,39,77,.15);color:var(--azul);}
+  .modal-fase-badge.completada{background:rgba(27,127,75,.15);color:var(--exito);}
+  .modal-fase-alerta{font-size:11px;font-family:var(--fuente-titulo);}
+  .modal-fase-bar-bg{height:6px;background:var(--acero);border-radius:3px;overflow:hidden;margin-bottom:8px;}
   .modal-fase-bar-fill{height:100%;border-radius:3px;transition:width .3s;}
-  .modal-fase-meta{font-size:11px;color:var(--text2);display:flex;gap:16px;}
-  .modal-fase-meta span{color:var(--text);font-family:'DM Mono',monospace;}
+  .modal-fase-meta{font-size:11px;color:var(--tinta-suave);display:flex;gap:16px;}
+  .modal-fase-meta span{color:var(--tinta);font-family:var(--fuente-titulo);}
   .clickable{cursor:pointer;}
-  .clickable:hover .project-label{color:var(--accent);text-decoration:underline;}
+  .clickable:hover .project-label{color:var(--azul);text-decoration:underline;}
 </style>
+<link rel="stylesheet" href="assets/estilos.css">
+<script src="assets/app.js"></script>
 </head>
 <body>
 <header>
-  <div class="logo">Ing<span>Control</span> · <span>Cronograma</span></div>
-  <nav class="nav">
-    <a href="index.html">Ingenieros</a>
-    <a href="proyectos.html">Proyectos</a>
-    <a href="actividades.html">Actividades</a>
-    <a href="registro.html">Registro</a>
-    <a href="dashboard.html">Dashboard</a>
-    <a href="cronograma.html" class="active">Cronograma</a>
-  </nav>
+  <a class="logo" href="dashboard.html">IngControl<small>Herrajes Andina · Cronograma</small></a>
+  <nav class="nav" id="menu" aria-label="Menú principal"></nav>
 </header>
 
 <div class="container">
@@ -184,10 +177,10 @@
   </div>
 
   <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:var(--accent2);"></div> Fase proyectada</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--success);opacity:.85;"></div> Avance real</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--danger);width:3px;border-radius:0;"></div> Hoy</div>
-    <div class="legend-item" id="tab-desc" style="font-style:italic;color:var(--text2);font-size:11px;">Basado en horas estimadas de cada fase</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--azul-medio);"></div> Fase proyectada</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--exito);opacity:.85;"></div> Avance real</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--rojo);width:3px;border-radius:0;"></div> Hoy</div>
+    <div class="legend-item" id="tab-desc" style="font-style:italic;color:var(--tinta-suave);font-size:11px;">Basado en horas estimadas de cada fase</div>
   </div>
 
   <div class="gantt-outer">
@@ -216,7 +209,7 @@
         <div class="modal-stat-label">Horas reales</div>
       </div>
       <div class="modal-stat">
-        <div class="modal-stat-val" id="modal-avance" style="color:var(--accent);"></div>
+        <div class="modal-stat-val" id="modal-avance" style="color:var(--azul);"></div>
         <div class="modal-stat-label">Avance general</div>
       </div>
     </div>
@@ -235,10 +228,10 @@
 </div>
 
 <script>
-const API_PROYECTOS = 'https://primary-production-420b7.up.railway.app/webhook/proyectos';
-const API_FASES = 'https://primary-production-420b7.up.railway.app/webhook/proyecto-fases';
+const API_PROYECTOS = IC.API+'proyectos';
+const API_FASES = IC.API+'proyecto-fases';
 const TIPO_LABELS = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed. Planos',otros:'Otros'};
-const TIPO_COLORS = {externo:'#818cf8',interno:'#6ee7b7',desarrollo_producto:'#fbbf24',licitacion:'#f87171',edicion_planos:'#c4b5fd',otros:'#8888a0'};
+const TIPO_COLORS = {externo:'#3A6491',interno:'#00274D',desarrollo_producto:'#B35C00',licitacion:'#7F0000',edicion_planos:'#808EA4',otros:'#55657A'};
 const HORAS_DIA = 8.75;
 
 let allData = [];
@@ -470,8 +463,8 @@ function renderGantt() {
     <div class="stat-mini-item">Fases totales: <strong>${proyConFechas.reduce((s,d)=>s+d.fases.length,0)}</strong></div>
     <div class="stat-mini-item">Horas estimadas: <strong>${totalHorasEst.toFixed(0)}h</strong></div>
     <div class="stat-mini-item">Horas ejecutadas: <strong>${totalHorasReal.toFixed(1)}h</strong></div>
-    <div class="stat-mini-item">Avance global: <strong style="color:var(--accent);">${avanceGlobal}%</strong></div>
-    ${currentTab==='capacidad'?'<div class="stat-mini-item" style="color:var(--accent2);">⚡ Ajustado por ingenieros asignados</div>':''}
+    <div class="stat-mini-item">Avance global: <strong style="color:var(--azul);">${avanceGlobal}%</strong></div>
+    ${currentTab==='capacidad'?'<div class="stat-mini-item" style="color:var(--azul-medio);">⚡ Ajustado por ingenieros asignados</div>':''}
   `;
 
   const colSeps = cols.map(c=>`<div class="col-sep" style="left:${c.x}px;"></div>`).join('');
@@ -497,7 +490,7 @@ function renderGantt() {
   const ESTADO_LABELS = {en_curso:'En curso',completado:'Completado',cancelado:'Cancelado',pausado:'Pausado',cotizacion:'Cotización'};
 
   proyConFechas.forEach(({proyecto:p, fases}) => {
-    const color     = TIPO_COLORS[p.tipo_proyecto]||'#8888a0';
+    const color     = TIPO_COLORS[p.tipo_proyecto]||'#55657A';
     const tipoLabel = TIPO_LABELS[p.tipo_proyecto]||p.tipo_proyecto||'—';
     const badgeClass  = `badge-${p.tipo_proyecto||'otros'}`;
     const estadoClass = `estado-${p.estado}`;
@@ -512,7 +505,7 @@ function renderGantt() {
       const horasRealTotal = fases.reduce((s,f)=>s+(parseFloat(f.horas_reales)||0),0);
       const pctP = horasEstTotal>0 ? Math.min(Math.round(horasRealTotal/horasEstTotal*100),100) : 0;
       const wRealP = horasEstTotal>0 ? Math.min(wP*(horasRealTotal/horasEstTotal), wP) : 0;
-      const barColorP = pctP>=100?'#4ade80':pctP>=75?'#fbbf24':color;
+      const barColorP = pctP>=100?'#1B7F4B':pctP>=75?'#B35C00':color;
 
       html += `<tr>
         <td class="gantt-td-proj-info" style="height:44px;">
@@ -525,7 +518,7 @@ function renderGantt() {
                 <span class="estado-badge ${estadoClass}">${ESTADO_LABELS[p.estado]||p.estado||''}</span>
               </div>
               <div class="project-meta">${horasEstTotal}h est. · ${pctP}% avance · ${fases.length} fases · ${p.total_ingenieros||1} ing.</div>
-              ${p.ingenieros_asignados?`<div class="project-meta" style="color:var(--text2);font-size:10px;margin-top:1px;">${p.ingenieros_asignados}</div>`:''}
+              ${p.ingenieros_asignados?`<div class="project-meta" style="color:var(--tinta-suave);font-size:10px;margin-top:1px;">${p.ingenieros_asignados}</div>`:''}
             </div>
           </div>
         </td>
@@ -536,7 +529,7 @@ function renderGantt() {
             onmouseleave="hideTooltip()" onmousemove="moveTooltip(event)">
             ${wP>80?p.nombre:''}
           </div>
-          ${wRealP>0?`<div class="gantt-bar-real" style="left:${xP}px;width:${wRealP}px;top:10px;height:5px;background:#4ade80;"></div>`:''}
+          ${wRealP>0?`<div class="gantt-bar-real" style="left:${xP}px;width:${wRealP}px;top:10px;height:5px;background:#1B7F4B;"></div>`:''}
         </td>
       </tr>`;
 
@@ -553,7 +546,7 @@ function renderGantt() {
                 <span class="estado-badge ${estadoClass}">${ESTADO_LABELS[p.estado]||p.estado||''}</span>
               </div>
               <div class="project-meta">${fases.length} fases${fases.length?' · hasta '+formatFechaCorta(fases[fases.length-1]._fin):''} · ${p.total_ingenieros||1} ing.</div>
-              ${p.ingenieros_asignados?`<div class="project-meta" style="color:var(--text2);font-size:10px;margin-top:1px;">${p.ingenieros_asignados}</div>`:''}
+              ${p.ingenieros_asignados?`<div class="project-meta" style="color:var(--tinta-suave);font-size:10px;margin-top:1px;">${p.ingenieros_asignados}</div>`:''}
             </div>
           </div>
         </td>
@@ -568,18 +561,18 @@ function renderGantt() {
         const w  = toW(f._inicio, f._fin);
         const wReal = horasEst>0 ? Math.min(w*(horasReal/horasEst), w) : 0;
         const pct = f._pct;
-        const barColor = pct>=100?'#4ade80':pct>=75?'#fbbf24':color;
+        const barColor = pct>=100?'#1B7F4B':pct>=75?'#B35C00':color;
 
         // Detectar atrasos
         const noIniciada = horasReal === 0 && f._inicio < today;
         const noTerminada = horasReal < horasEst && horasEst > 0 && f._fin < today;
         const claseAtraso = noTerminada ? 'vencida' : noIniciada ? 'atrasada' : '';
-        const finalBarColor = noTerminada ? 'var(--danger)' : barColor;
+        const finalBarColor = noTerminada ? 'var(--rojo)' : barColor;
         const atrasoTooltip = noTerminada ? ' ⚠ Vencida' : noIniciada ? ' ⚠ Sin iniciar' : '';
 
         html += `<tr>
-          <td class="gantt-td-fase-info" style="height:36px;${noIniciada||noTerminada?'border-left:3px solid var(--danger);':''}">
-            <div class="fase-nombre">${f.orden||''} ${f.nombre}${noTerminada?' <span style="color:var(--danger);font-size:10px;">⚠ vencida</span>':noIniciada?' <span style="color:var(--warning);font-size:10px;">⚠ sin iniciar</span>':''}</div>
+          <td class="gantt-td-fase-info" style="height:36px;${noIniciada||noTerminada?'border-left:3px solid var(--rojo);':''}">
+            <div class="fase-nombre">${f.orden||''} ${f.nombre}${noTerminada?' <span style="color:var(--rojo);font-size:10px;">⚠ vencida</span>':noIniciada?' <span style="color:var(--alerta);font-size:10px;">⚠ sin iniciar</span>':''}</div>
             <div class="fase-horas">${horasEst>0?horasEst+'h est.':'Sin horas'} ${horasReal>0?'· '+horasReal+'h real':''} · ${f._durDias}d</div>
           </td>
           <td class="gantt-td-fase-bar" style="height:36px;width:${totalWidth}px;">
@@ -589,7 +582,7 @@ function renderGantt() {
               onmouseleave="hideTooltip()" onmousemove="moveTooltip(event)">
               ${w>50?(horasEst>0?horasEst+'h':''):''}
             </div>
-            ${wReal>0?`<div class="gantt-bar-real" style="left:${x}px;width:${wReal}px;background:#4ade80;"></div>`:''}
+            ${wReal>0?`<div class="gantt-bar-real" style="left:${x}px;width:${wReal}px;background:#1B7F4B;"></div>`:''}
           </td>
         </tr>`;
       });
@@ -609,7 +602,7 @@ function showTooltip(e, nombre, inicio, fin, horas, pct) {
   document.getElementById('tt-avance').textContent = pct+'%';
   document.getElementById('tt-bar').style.width = pct+'%';
   const p2 = parseInt(pct);
-  document.getElementById('tt-bar').style.background = p2>=100?'#4ade80':p2>=75?'#fbbf24':'#818cf8';
+  document.getElementById('tt-bar').style.background = p2>=100?'#1B7F4B':p2>=75?'#B35C00':'#3A6491';
   tt.style.display = 'block';
   moveTooltip(e);
 }
@@ -642,18 +635,18 @@ function openModal(proyectoId) {
     const sobreEstimado = real > est && est > 0;
     const estado = real >= est && est > 0 ? 'completada' : real > 0 ? 'en_curso' : 'pendiente';
     const estadoLabel = {completada:'completada', en_curso:'en curso', pendiente:'pendiente'}[estado];
-    const barColor = sobreEstimado ? 'var(--danger)' : pct>=75 ? 'var(--success)' : pct>0 ? 'var(--accent)' : 'var(--border)';
+    const barColor = sobreEstimado ? 'var(--rojo)' : pct>=75 ? 'var(--exito)' : pct>0 ? 'var(--azul)' : 'var(--borde)';
     return `<div class="modal-fase">
       <div class="modal-fase-header">
         <div class="modal-fase-name"><span class="modal-fase-num">${f.orden||''}</span>${f.nombre}</div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="modal-fase-badge ${estado}">${estadoLabel}</span>
-          ${sobreEstimado?`<span class="modal-fase-alerta" style="color:var(--danger);">+${(real-est).toFixed(1)}h sobre estimado</span>`:''}
-          ${estado==='en_curso'&&est>0?`<span class="modal-fase-alerta" style="color:var(--text2);">${(est-real).toFixed(1)}h por ejecutar</span>`:''}
+          ${sobreEstimado?`<span class="modal-fase-alerta" style="color:var(--rojo);">+${(real-est).toFixed(1)}h sobre estimado</span>`:''}
+          ${estado==='en_curso'&&est>0?`<span class="modal-fase-alerta" style="color:var(--tinta-suave);">${(est-real).toFixed(1)}h por ejecutar</span>`:''}
         </div>
       </div>
       <div class="modal-fase-bar-bg"><div class="modal-fase-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
-      <div class="modal-fase-meta">Estimado <span>${est}h</span> &nbsp; Real <span>${real}h</span> &nbsp; Avance <span style="color:${sobreEstimado?'var(--danger)':'var(--accent)'};">${pctDisplay}%</span></div>
+      <div class="modal-fase-meta">Estimado <span>${est}h</span> &nbsp; Real <span>${real}h</span> &nbsp; Avance <span style="color:${sobreEstimado?'var(--rojo)':'var(--azul)'};">${pctDisplay}%</span></div>
     </div>`;
   }).join('');
   document.getElementById('modal-fases').innerHTML = fasesHTML;

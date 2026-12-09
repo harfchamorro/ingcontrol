@@ -4,130 +4,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gestión de Proyectos</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f0f11;--surface:#1a1a1f;--surface2:#222228;--border:#2e2e38;--accent:#6ee7b7;--accent2:#818cf8;--text:#f1f1f3;--text2:#8888a0;--danger:#f87171;--warning:#fbbf24;--success:#4ade80;--radius:10px; }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-  header{border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
-  .logo{font-size:15px;font-weight:600;color:var(--accent);}
-  .logo span{color:var(--text2);font-weight:400;}
+  body{font-family:var(--fuente);background:var(--acero);color:var(--tinta);min-height:100vh;}
+  header{border-bottom:1px solid var(--borde);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--papel);}
+  .logo{font-size:15px;font-weight:600;color:var(--azul);}
+  .logo span{color:var(--tinta-suave);font-weight:400;}
   .nav{display:flex;gap:8px;}
-  .nav a{font-size:13px;color:var(--text2);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
-  .nav a:hover{color:var(--text);background:var(--surface2);}
-  .nav a.active{color:var(--accent);background:rgba(110,231,183,.1);}
+  .nav a{font-size:13px;color:var(--tinta-suave);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
+  .nav a:hover{color:var(--tinta);background:var(--acero);}
+  .nav a.active{color:var(--azul);background:rgba(0,39,77,.1);}
   .container{max-width:1200px;margin:0 auto;padding:32px 24px;}
   .page-title{font-size:22px;font-weight:600;margin-bottom:4px;}
-  .page-sub{font-size:14px;color:var(--text2);margin-bottom:28px;}
+  .page-sub{font-size:14px;color:var(--tinta-suave);margin-bottom:28px;}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
-  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;}
-  .stat-label{font-size:11px;color:var(--text2);margin-bottom:8px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;}
+  .stat-card{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:16px 20px;}
+  .stat-label{font-size:11px;color:var(--tinta-suave);margin-bottom:8px;font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.06em;}
   .stat-value{font-size:24px;font-weight:600;}
-  .stat-value.green{color:var(--accent);}
-  .stat-value.purple{color:var(--accent2);}
-  .stat-value.yellow{color:var(--warning);}
-  .stat-value.red{color:var(--danger);}
+  .stat-value.green{color:var(--azul);}
+  .stat-value.purple{color:var(--azul-medio);}
+  .stat-value.yellow{color:var(--alerta);}
+  .stat-value.red{color:var(--rojo);}
   .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;}
   .toolbar-left{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   .search-wrap{position:relative;}
-  .search-wrap input{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px 9px 36px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;width:240px;outline:none;}
-  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);}
-  select.filter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;}
-  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;border:none;transition:all .15s;}
-  .btn-primary{background:var(--accent);color:#0f2419;}
-  .btn-primary:hover{background:#4fd4a0;}
-  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);}
+  .search-wrap input{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:9px 14px 9px 36px;color:var(--tinta);font-size:14px;font-family:var(--fuente);width:240px;outline:none;}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tinta-suave);}
+  select.filter{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:9px 12px;color:var(--tinta);font-size:14px;font-family:var(--fuente);outline:none;cursor:pointer;}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--radio);font-size:14px;font-family:var(--fuente);font-weight:500;cursor:pointer;border:none;transition:all .15s;}
+  .btn-primary{background:var(--azul);color:#FFFFFF;}
+  .btn-primary:hover{background:#001B36;}
+  .btn-ghost{background:transparent;border:1px solid var(--borde);color:var(--tinta-suave);}
   .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px;}
-  .btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);}
-  .btn-edit{background:transparent;border:1px solid var(--border);color:var(--text2);}
-  .btn-edit:hover{border-color:var(--accent2);color:var(--accent2);}
-  .btn-assign{background:transparent;border:1px solid var(--accent);color:var(--accent);}
-  .btn-assign:hover{background:rgba(110,231,183,.1);}
-  .btn-fases{background:transparent;border:1px solid var(--accent2);color:var(--accent2);}
-  .btn-fases:hover{background:rgba(129,140,248,.1);}
+  .btn-danger{background:transparent;border:1px solid var(--rojo);color:var(--rojo);}
+  .btn-edit{background:transparent;border:1px solid var(--borde);color:var(--tinta-suave);}
+  .btn-edit:hover{border-color:var(--azul-medio);color:var(--azul-medio);}
+  .btn-assign{background:transparent;border:1px solid var(--azul);color:var(--azul);}
+  .btn-assign:hover{background:rgba(0,39,77,.1);}
+  .btn-fases{background:transparent;border:1px solid var(--azul-medio);color:var(--azul-medio);}
+  .btn-fases:hover{background:rgba(58,100,145,.1);}
   .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;}
-  .project-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;transition:border-color .2s;}
-  .project-card:hover{border-color:var(--accent2);}
+  .project-card{background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:20px;transition:border-color .2s;}
+  .project-card:hover{border-color:var(--azul-medio);}
   .card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
-  .card-title{font-size:15px;font-weight:600;color:var(--text);}
-  .card-client{font-size:12px;color:var(--text2);margin-top:2px;}
+  .card-title{font-size:15px;font-weight:600;color:var(--tinta);}
+  .card-client{font-size:12px;color:var(--tinta-suave);margin-top:2px;}
   .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
-  .badge-cotizacion{background:rgba(251,191,36,.12);color:var(--warning);}
-  .badge-en_curso{background:rgba(110,231,183,.12);color:var(--accent);}
-  .badge-pausado{background:rgba(129,140,248,.12);color:var(--accent2);}
-  .badge-completado{background:rgba(74,222,128,.12);color:var(--success);}
-  .badge-cancelado{background:rgba(248,113,113,.12);color:var(--danger);}
-  .badge-comercial{background:rgba(129,140,248,.12);color:var(--accent2);}
-  .badge-ingenieria{background:rgba(110,231,183,.12);color:var(--accent);}
-  .badge-fabricacion{background:rgba(251,191,36,.12);color:var(--warning);}
-  .badge-tipo{background:rgba(129,140,248,.15);color:var(--accent2);}
+  .badge-cotizacion{background:rgba(179,92,0,.12);color:var(--alerta);}
+  .badge-en_curso{background:rgba(0,39,77,.12);color:var(--azul);}
+  .badge-pausado{background:rgba(58,100,145,.12);color:var(--azul-medio);}
+  .badge-completado{background:rgba(27,127,75,.12);color:var(--exito);}
+  .badge-cancelado{background:rgba(127,0,0,.12);color:var(--rojo);}
+  .badge-comercial{background:rgba(58,100,145,.12);color:var(--azul-medio);}
+  .badge-ingenieria{background:rgba(0,39,77,.12);color:var(--azul);}
+  .badge-fabricacion{background:rgba(179,92,0,.12);color:var(--alerta);}
+  .badge-tipo{background:rgba(58,100,145,.15);color:var(--azul-medio);}
   .card-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
   .info-item{font-size:12px;}
-  .info-label{color:var(--text2);margin-bottom:2px;}
-  .info-value{color:var(--text);font-weight:500;font-family:'DM Mono',monospace;font-size:12px;}
-  .card-ingenieros{margin:12px 0;padding:10px;background:var(--surface2);border-radius:8px;}
-  .ing-label{font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+  .info-label{color:var(--tinta-suave);margin-bottom:2px;}
+  .info-value{color:var(--tinta);font-weight:500;font-family:var(--fuente-titulo);font-size:12px;}
+  .card-ingenieros{margin:12px 0;padding:10px;background:var(--acero);border-radius:8px;}
+  .ing-label{font-size:11px;color:var(--tinta-suave);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
   .ing-chips{display:flex;flex-wrap:wrap;gap:4px;}
-  .ing-chip{font-size:11px;padding:2px 8px;background:rgba(129,140,248,.15);color:var(--accent2);border-radius:20px;}
-  .card-actions{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;}
-  .empty{text-align:center;padding:60px;color:var(--text2);font-size:14px;grid-column:1/-1;}
-  .loading{text-align:center;padding:60px;color:var(--text2);font-size:14px;grid-column:1/-1;}
-  .spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle;}
+  .ing-chip{font-size:11px;padding:2px 8px;background:rgba(58,100,145,.15);color:var(--azul-medio);border-radius:20px;}
+  .card-actions{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--borde);flex-wrap:wrap;}
+  .empty{text-align:center;padding:60px;color:var(--tinta-suave);font-size:14px;grid-column:1/-1;}
+  .loading{text-align:center;padding:60px;color:var(--tinta-suave);font-size:14px;grid-column:1/-1;}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--borde);border-top-color:var(--azul);border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle;}
   @keyframes spin{to{transform:rotate(360deg);}}
-  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,27,46,.55);z-index:100;align-items:center;justify-content:center;}
   .modal-overlay.open{display:flex;}
-  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:580px;padding:28px;max-height:95vh;overflow-y:auto;}
-  .required{color:var(--danger);margin-left:2px;}
+  .modal{background:var(--papel);border:1px solid var(--borde);border-radius:14px;width:100%;max-width:580px;padding:28px;max-height:95vh;overflow-y:auto;}
+  .required{color:var(--rojo);margin-left:2px;}
   .modal-title{font-size:18px;font-weight:600;margin-bottom:20px;}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .form-group{display:flex;flex-direction:column;gap:6px;}
   .form-group.full{grid-column:1/-1;}
-  label{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;}
-  input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;width:100%;}
-  input:focus,select:focus,textarea:focus{border-color:var(--accent2);}
-  select option{background:#1a1a1f;color:var(--text);}
+  label{font-size:12px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;}
+  input,select,textarea{background:var(--acero);border:1px solid var(--borde);border-radius:8px;padding:9px 12px;color:var(--tinta);font-size:14px;font-family:var(--fuente);outline:none;width:100%;}
+  input:focus,select:focus,textarea:focus{border-color:var(--azul-medio);}
+  select option{background:#FFFFFF;color:var(--tinta);}
   textarea{resize:vertical;min-height:80px;}
   .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;}
-  .toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;font-size:14px;z-index:200;display:none;align-items:center;gap:10px;}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--papel);border:1px solid var(--borde);border-radius:10px;padding:14px 20px;font-size:14px;z-index:200;display:none;align-items:center;gap:10px;}
   .toast.show{display:flex;}
-  .toast.success{border-color:var(--accent);color:var(--accent);}
-  .toast.error{border-color:var(--danger);color:var(--danger);}
+  .toast.success{border-color:var(--azul);color:var(--azul);}
+  .toast.error{border-color:var(--rojo);color:var(--rojo);}
   .modal-assign{max-width:400px;}
   .ing-select-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;}
-  .ing-select-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:8px;cursor:pointer;border:1px solid transparent;}
-  .ing-select-item:hover{border-color:var(--accent2);}
+  .ing-select-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--acero);border-radius:8px;cursor:pointer;border:1px solid transparent;}
+  .ing-select-item:hover{border-color:var(--azul-medio);}
   .ing-select-item input[type=checkbox]{width:16px;height:16px;cursor:pointer;}
   /* Fases modal */
   .modal-fases{max-width:620px;}
   .fases-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  .fase-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
-  .fase-orden{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);background:var(--bg);border-radius:6px;padding:3px 8px;min-width:28px;text-align:center;}
+  .fase-item{background:var(--acero);border:1px solid var(--borde);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+  .fase-orden{font-size:11px;font-family:var(--fuente-titulo);color:var(--tinta-suave);background:var(--acero);border-radius:6px;padding:3px 8px;min-width:28px;text-align:center;}
   .fase-info{flex:1;}
-  .fase-nombre{font-size:14px;font-weight:500;color:var(--text);}
+  .fase-nombre{font-size:14px;font-weight:500;color:var(--tinta);}
   .fase-estado{font-size:11px;margin-top:2px;}
-  .fase-estado.pendiente{color:var(--text2);}
-  .fase-estado.en_curso{color:var(--accent);}
-  .fase-estado.completada{color:var(--success);}
-  .fase-horas{font-size:12px;font-family:'DM Mono',monospace;color:var(--text2);text-align:right;}
+  .fase-estado.pendiente{color:var(--tinta-suave);}
+  .fase-estado.en_curso{color:var(--azul);}
+  .fase-estado.completada{color:var(--exito);}
+  .fase-horas{font-size:12px;font-family:var(--fuente-titulo);color:var(--tinta-suave);text-align:right;}
   .fase-horas span{display:block;font-size:10px;text-align:right;}
-  .info-tipo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent2);background:rgba(129,140,248,.1);border-radius:6px;padding:4px 10px;margin-bottom:12px;}
+  .info-tipo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--azul-medio);background:rgba(58,100,145,.1);border-radius:6px;padding:4px 10px;margin-bottom:12px;}
   .modal-gestion{max-width:480px;}
-  .ing-gestion-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);}
+  .ing-gestion-item{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--acero);border-radius:8px;border:1px solid var(--borde);}
   .ing-gestion-info{display:flex;flex-direction:column;gap:2px;}
   .ing-gestion-nombre{font-size:14px;font-weight:500;}
-  .ing-gestion-sub{font-size:12px;color:var(--text2);}
-  .ing-gestion-horas{font-size:12px;font-family:'DM Mono',monospace;color:var(--warning);margin-right:12px;}
-  .btn-desasignar{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:5px 10px;font-size:12px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;}
-  .btn-desasignar:hover{background:rgba(248,113,113,.1);}
+  .ing-gestion-sub{font-size:12px;color:var(--tinta-suave);}
+  .ing-gestion-horas{font-size:12px;font-family:var(--fuente-titulo);color:var(--alerta);margin-right:12px;}
+  .btn-desasignar{background:transparent;border:1px solid var(--rojo);color:var(--rojo);padding:5px 10px;font-size:12px;border-radius:6px;cursor:pointer;font-family:var(--fuente);}
+  .btn-desasignar:hover{background:rgba(127,0,0,.1);}
 </style>
+<link rel="stylesheet" href="assets/estilos.css">
+<script src="assets/app.js"></script>
 </head>
 <body>
 <header>
-  <div class="logo">Ing<span>Control</span> · <span>Proyectos</span></div>
-  <nav class="nav">
-    <a href="index.html">Ingenieros</a>
-    <a href="proyectos.html" class="active">Proyectos</a>
-  </nav>
+  <a class="logo" href="dashboard.html">IngControl<small>Herrajes Andina · Proyectos</small></a>
+  <nav class="nav" id="menu" aria-label="Menú principal"></nav>
   <button class="btn btn-primary" onclick="abrirModal()">+ Nuevo proyecto</button>
 </header>
 
@@ -263,10 +264,10 @@
     <div class="modal-title">Gestión de ingenieros asignados</div>
     <div class="form-group" style="margin-bottom:16px;">
       <label>Proyecto</label>
-      <div id="gestion-proyecto-nombre" style="font-size:14px;color:var(--text);padding:8px;background:var(--surface2);border-radius:8px;"></div>
+      <div id="gestion-proyecto-nombre" style="font-size:14px;color:var(--tinta);padding:8px;background:var(--acero);border-radius:8px;"></div>
     </div>
-    <div style="margin-bottom:12px;font-size:12px;color:var(--text2);">Las horas ya registradas no se eliminan al desasignar un ingeniero.</div>
-    <div id="gestion-loading" style="text-align:center;padding:20px;color:var(--text2);"><span class="spinner"></span>Cargando...</div>
+    <div style="margin-bottom:12px;font-size:12px;color:var(--tinta-suave);">Las horas ya registradas no se eliminan al desasignar un ingeniero.</div>
+    <div id="gestion-loading" style="text-align:center;padding:20px;color:var(--tinta-suave);"><span class="spinner"></span>Cargando...</div>
     <div id="gestion-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     <div class="modal-actions" style="margin-top:20px;">
       <button class="btn btn-ghost" onclick="cerrarModalGestion()">Cerrar</button>
@@ -281,7 +282,7 @@
     <div class="modal-title">Asignar ingenieros</div>
     <div class="form-group" style="margin-bottom:16px;">
       <label>Proyecto</label>
-      <div id="assign-proyecto-nombre" style="font-size:14px;color:var(--text);padding:8px;background:var(--surface2);border-radius:8px;"></div>
+      <div id="assign-proyecto-nombre" style="font-size:14px;color:var(--tinta);padding:8px;background:var(--acero);border-radius:8px;"></div>
     </div>
     <div class="form-group">
       <label>Selecciona ingenieros</label>
@@ -299,7 +300,7 @@
   <div class="modal modal-fases">
     <div class="modal-title" id="fases-proyecto-nombre">Fases del proyecto</div>
     <div id="fases-tipo-badge"></div>
-    <div id="fases-loading" style="text-align:center;padding:30px;color:var(--text2);"><span class="spinner"></span>Cargando fases...</div>
+    <div id="fases-loading" style="text-align:center;padding:30px;color:var(--tinta-suave);"><span class="spinner"></span>Cargando fases...</div>
     <div class="fases-list" id="fases-list" style="display:none;"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="cerrarModalFases()">Cerrar</button>
@@ -310,12 +311,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const API       = 'https://primary-production-420b7.up.railway.app/webhook/proyectos';
-const API_ING   = 'https://primary-production-420b7.up.railway.app/webhook/ingenieros';
-const API_FASES = 'https://primary-production-420b7.up.railway.app/webhook/proyecto-fases';
-const API_TIPOS        = 'https://primary-production-420b7.up.railway.app/webhook/tipos-proyecto';
-const API_DESASIGNAR   = 'https://primary-production-420b7.up.railway.app/webhook/desasignar';
-const API_ASIGNADOS    = 'https://primary-production-420b7.up.railway.app/webhook/listar-asignados';
+const API       = IC.API+'proyectos';
+const API_ING   = IC.API+'ingenieros';
+const API_FASES = IC.API+'proyecto-fases';
+const API_TIPOS        = IC.API+'tipos-proyecto';
+const API_DESASIGNAR   = IC.API+'desasignar';
+const API_ASIGNADOS    = IC.API+'listar-asignados';
 
 let proyectos = [], ingenieros = [], editandoId = null, asignandoId = null, gestionandoId = null;
 
@@ -432,11 +433,11 @@ function renderCards(lista) {
         <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
           ${badgeEstado(p.estado)}
           ${badgeDept(p.departamento_solicitante)}
-          ${p.complejidad ? `<span class="badge" style="background:rgba(110,231,183,.1);color:var(--accent)">${p.complejidad}</span>` : ''}
+          ${p.complejidad ? `<span class="badge" style="background:rgba(0,39,77,.1);color:var(--azul)">${p.complejidad}</span>` : ''}
         </div>
       </div>
       ${p.tipo_proyecto ? `<div style="margin-bottom:10px;">${badgeTipo(p.tipo_proyecto)}</div>` : ''}
-      ${p.descripcion ? `<div style="font-size:12px;color:var(--text2);margin-bottom:8px;">${p.descripcion}</div>` : ''}
+      ${p.descripcion ? `<div style="font-size:12px;color:var(--tinta-suave);margin-bottom:8px;">${p.descripcion}</div>` : ''}
       <div class="card-info">
         <div class="info-item">
           <div class="info-label">Valor estimado</div>
@@ -454,7 +455,7 @@ function renderCards(lista) {
       <div class="card-ingenieros">
         <div class="ing-label">Ingenieros asignados</div>
         <div class="ing-chips">
-          ${p.ingenieros_asignados ? p.ingenieros_asignados.split(', ').map(n=>`<span class="ing-chip">${n}</span>`).join('') : '<span style="font-size:12px;color:var(--text2);">Sin asignar</span>'}
+          ${p.ingenieros_asignados ? p.ingenieros_asignados.split(', ').map(n=>`<span class="ing-chip">${n}</span>`).join('') : '<span style="font-size:12px;color:var(--tinta-suave);">Sin asignar</span>'}
         </div>
       </div>
       <div class="card-actions">
@@ -490,9 +491,9 @@ function onTipoChange() {
   if(!tipo || editandoId) { preview.style.display='none'; return; }
   const fases = FASES_POR_TIPO[tipo] || [];
   lista.innerHTML = fases.map((f,i) => `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
-      <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);background:var(--bg);border-radius:4px;padding:2px 7px;">${i+1}</span>
-      <span style="font-size:13px;color:var(--text);">${f}</span>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--acero);border-radius:8px;border:1px solid var(--borde);">
+      <span style="font-size:11px;font-family:var(--fuente-titulo);color:var(--tinta-suave);background:var(--acero);border-radius:4px;padding:2px 7px;">${i+1}</span>
+      <span style="font-size:13px;color:var(--tinta);">${f}</span>
     </div>
   `).join('');
   preview.style.display = 'flex';
@@ -589,7 +590,7 @@ async function cargarAsignados() {
     document.getElementById('gestion-loading').style.display = 'none';
     const list = document.getElementById('gestion-list');
     if(!lista.length) {
-      list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text2);font-size:14px;">No hay ingenieros asignados.</div>';
+      list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--tinta-suave);font-size:14px;">No hay ingenieros asignados.</div>';
       return;
     }
     list.innerHTML = lista.map(i => `
@@ -605,7 +606,7 @@ async function cargarAsignados() {
       </div>
     `).join('');
   } catch(e) {
-    document.getElementById('gestion-loading').innerHTML = '<div style="color:var(--danger);padding:20px;text-align:center;">Error al cargar.</div>';
+    document.getElementById('gestion-loading').innerHTML = '<div style="color:var(--rojo);padding:20px;text-align:center;">Error al cargar.</div>';
   }
 }
 
@@ -641,7 +642,7 @@ function abrirModalAssign(id, nombre) {
       <input type="checkbox" value="${i.id}">
       <div>
         <div style="font-size:14px;font-weight:500;">${i.nombre} ${i.apellido}</div>
-        <div style="font-size:12px;color:var(--text2);">${i.cargo||''}</div>
+        <div style="font-size:12px;color:var(--tinta-suave);">${i.cargo||''}</div>
       </div>
     </label>
   `).join('');
@@ -674,7 +675,7 @@ async function verFases(id, nombre, tipo) {
     const fases = Array.isArray(data) ? data : (data.data ? [].concat(data.data) : []);
     const lista = document.getElementById('fases-list');
     if(!fases.length) {
-      lista.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text2);font-size:14px;">No hay fases registradas para este proyecto.</div>';
+      lista.innerHTML = '<div style="text-align:center;padding:20px;color:var(--tinta-suave);font-size:14px;">No hay fases registradas para este proyecto.</div>';
     } else {
       lista.innerHTML = fases.map(f => `
         <div class="fase-item">
@@ -693,7 +694,7 @@ async function verFases(id, nombre, tipo) {
     document.getElementById('fases-loading').style.display = 'none';
     lista.style.display = 'flex';
   } catch(e) {
-    document.getElementById('fases-loading').innerHTML = '<div style="color:var(--danger);padding:20px;text-align:center;">Error al cargar las fases.</div>';
+    document.getElementById('fases-loading').innerHTML = '<div style="color:var(--rojo);padding:20px;text-align:center;">Error al cargar las fases.</div>';
   }
 }
 

@@ -4,121 +4,119 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard - IngControl</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B1B2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-  :root { --bg:#0f0f11;--surface:#1a1a1f;--surface2:#222228;--border:#2e2e38;--accent:#6ee7b7;--accent2:#818cf8;--text:#f1f1f3;--text2:#8888a0;--danger:#f87171;--warning:#fbbf24;--success:#4ade80;--radius:10px; }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-  header{border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
-  .logo{font-size:15px;font-weight:600;color:var(--accent);}
-  .logo span{color:var(--text2);font-weight:400;}
+  body{font-family:var(--fuente);background:var(--acero);color:var(--tinta);min-height:100vh;}
+  header{border-bottom:1px solid var(--borde);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:var(--papel);}
+  .logo{font-size:15px;font-weight:600;color:var(--azul);}
+  .logo span{color:var(--tinta-suave);font-weight:400;}
   .nav{display:flex;gap:8px;}
-  .nav a{font-size:13px;color:var(--text2);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
-  .nav a:hover{color:var(--text);background:var(--surface2);}
-  .nav a.active{color:var(--accent);background:rgba(110,231,183,.1);}
+  .nav a{font-size:13px;color:var(--tinta-suave);text-decoration:none;padding:6px 12px;border-radius:8px;transition:all .15s;}
+  .nav a:hover{color:var(--tinta);background:var(--acero);}
+  .nav a.active{color:var(--azul);background:rgba(0,39,77,.1);}
   .container{max-width:1300px;margin:0 auto;padding:32px 24px;}
   .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;}
   .page-title{font-size:22px;font-weight:600;}
-  .page-sub{font-size:14px;color:var(--text2);margin-top:2px;}
+  .page-sub{font-size:14px;color:var(--tinta-suave);margin-top:2px;}
   .filters{display:flex;gap:10px;align-items:center;}
-  select.filter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
-  .btn-refresh{background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;}
-  .btn-refresh:hover{border-color:var(--accent);color:var(--accent);}
+  select.filter{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:8px 12px;color:var(--tinta);font-size:13px;font-family:var(--fuente);outline:none;}
+  .btn-refresh{background:transparent;border:1px solid var(--borde);border-radius:var(--radio);padding:8px 14px;color:var(--tinta-suave);font-size:13px;font-family:var(--fuente);cursor:pointer;}
+  .btn-refresh:hover{border-color:var(--azul);color:var(--azul);}
   .stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px;}
-  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
-  .stat-label{font-size:10px;color:var(--text2);margin-bottom:6px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.06em;}
+  .stat-card{background:var(--papel);border:1px solid var(--borde);border-radius:var(--radio);padding:14px 16px;}
+  .stat-label{font-size:10px;color:var(--tinta-suave);margin-bottom:6px;font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.06em;}
   .stat-value{font-size:22px;font-weight:600;}
-  .stat-value.green{color:var(--accent);}
-  .stat-value.purple{color:var(--accent2);}
-  .stat-value.yellow{color:var(--warning);}
-  .stat-value.red{color:var(--danger);}
+  .stat-value.green{color:var(--azul);}
+  .stat-value.purple{color:var(--azul-medio);}
+  .stat-value.yellow{color:var(--alerta);}
+  .stat-value.red{color:var(--rojo);}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;}
-  .card-title{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:16px;text-transform:uppercase;letter-spacing:.04em;font-family:'DM Mono',monospace;}
+  .card{background:var(--papel);border:1px solid var(--borde);border-radius:14px;padding:20px;}
+  .card-title{font-size:13px;font-weight:500;color:var(--tinta-suave);margin-bottom:16px;text-transform:uppercase;letter-spacing:.04em;font-family:var(--fuente-titulo);}
   .chart-wrap{position:relative;width:100%;}
   .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .bar-label{font-size:13px;color:var(--text);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bar-wrap{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+  .bar-label{font-size:13px;color:var(--tinta);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-wrap{flex:1;height:8px;background:var(--acero);border-radius:4px;overflow:hidden;}
   .bar-fill{height:100%;border-radius:4px;transition:width .5s;}
-  .bar-val{font-size:12px;font-weight:500;font-family:'DM Mono',monospace;min-width:50px;text-align:right;}
-  .ing-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .bar-val{font-size:12px;font-weight:500;font-family:var(--fuente-titulo);min-width:50px;text-align:right;}
+  .ing-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borde);}
   .ing-row:last-child{border-bottom:none;}
   .avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
-  .av-0{background:rgba(110,231,183,.15);color:var(--accent);}
-  .av-1{background:rgba(129,140,248,.15);color:var(--accent2);}
-  .av-2{background:rgba(251,191,36,.15);color:var(--warning);}
-  .av-3{background:rgba(248,113,113,.15);color:var(--danger);}
-  .av-4{background:rgba(167,139,250,.15);color:#c4b5fd;}
+  .av-0{background:rgba(0,39,77,.15);color:var(--azul);}
+  .av-1{background:rgba(58,100,145,.15);color:var(--azul-medio);}
+  .av-2{background:rgba(179,92,0,.15);color:var(--alerta);}
+  .av-3{background:rgba(127,0,0,.15);color:var(--rojo);}
+  .av-4{background:rgba(128,142,164,.15);color:var(--gris-marca);}
   .ing-info{flex:1;}
   .ing-name{font-size:13px;font-weight:500;}
-  .ing-cargo{font-size:11px;color:var(--text2);}
+  .ing-cargo{font-size:11px;color:var(--tinta-suave);}
   .ing-horas{text-align:right;}
-  .ing-real{font-size:14px;font-weight:600;font-family:'DM Mono',monospace;}
-  .ing-pct{font-size:11px;color:var(--text2);}
-  .pct-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:0 8px;}
+  .ing-real{font-size:14px;font-weight:600;font-family:var(--fuente-titulo);}
+  .ing-pct{font-size:11px;color:var(--tinta-suave);}
+  .pct-bar{flex:1;height:6px;background:var(--acero);border-radius:3px;overflow:hidden;margin:0 8px;}
   .pct-fill{height:100%;border-radius:3px;}
   .table-wrap{overflow-x:auto;}
   table{width:100%;border-collapse:collapse;font-size:13px;}
-  thead th{padding:8px 12px;text-align:left;font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);font-weight:400;}
-  tbody tr{border-bottom:1px solid var(--border);}
+  thead th{padding:8px 12px;text-align:left;font-size:10px;font-family:var(--fuente-titulo);color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--borde);font-weight:400;}
+  tbody tr{border-bottom:1px solid var(--borde);}
   tbody tr:last-child{border-bottom:none;}
-  tbody tr:hover{background:var(--surface2);}
+  tbody tr:hover{background:var(--acero);}
   tbody td{padding:8px 12px;}
-  .diff-pos{color:var(--danger);font-family:'DM Mono',monospace;}
-  .diff-neg{color:var(--accent);font-family:'DM Mono',monospace;}
-  .diff-ok{color:var(--text2);font-family:'DM Mono',monospace;}
+  .diff-pos{color:var(--rojo);font-family:var(--fuente-titulo);}
+  .diff-neg{color:var(--azul);font-family:var(--fuente-titulo);}
+  .diff-ok{color:var(--tinta-suave);font-family:var(--fuente-titulo);}
   .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;}
-  .badge-comercial{background:rgba(129,140,248,.12);color:var(--accent2);}
-  .badge-ingenieria{background:rgba(110,231,183,.12);color:var(--accent);}
-  .badge-fabricacion{background:rgba(251,191,36,.12);color:var(--warning);}
-  .badge-pequeño{background:rgba(110,231,183,.12);color:var(--accent);}
-  .badge-mediano{background:rgba(251,191,36,.12);color:var(--warning);}
-  .badge-grande{background:rgba(248,113,113,.12);color:var(--danger);}
-  .loading-text{color:var(--text2);font-size:13px;text-align:center;padding:20px;}
-  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle;}
+  .badge-comercial{background:rgba(58,100,145,.12);color:var(--azul-medio);}
+  .badge-ingenieria{background:rgba(0,39,77,.12);color:var(--azul);}
+  .badge-fabricacion{background:rgba(179,92,0,.12);color:var(--alerta);}
+  .badge-pequeño{background:rgba(0,39,77,.12);color:var(--azul);}
+  .badge-mediano{background:rgba(179,92,0,.12);color:var(--alerta);}
+  .badge-grande{background:rgba(127,0,0,.12);color:var(--rojo);}
+  .loading-text{color:var(--tinta-suave);font-size:13px;text-align:center;padding:20px;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--borde);border-top-color:var(--azul);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
-  .legend-item{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text2);}
+  .legend-item{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--tinta-suave);}
   .legend-dot{width:10px;height:10px;border-radius:2px;}
 
-  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,27,46,.55);z-index:100;align-items:center;justify-content:center;}
   .modal-overlay.open{display:flex;}
-  .modal-detalle{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:720px;padding:28px;max-height:90vh;overflow-y:auto;}
-  .modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
-  .modal-close{background:transparent;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;}
-  .modal-close:hover{color:var(--text);}
-  .fase-row{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:8px;}
+  .modal-detalle{background:var(--papel);border:1px solid var(--borde);border-radius:14px;width:100%;max-width:720px;padding:28px;max-height:90vh;overflow-y:auto;}
+  .modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--borde);}
+  .modal-close{background:transparent;border:none;color:var(--tinta-suave);font-size:20px;cursor:pointer;padding:4px;}
+  .modal-close:hover{color:var(--tinta);}
+  .fase-row{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--acero);border-radius:10px;margin-bottom:8px;}
   .fase-top{display:flex;align-items:center;gap:10px;}
-  .fase-num{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);background:var(--bg);border-radius:4px;padding:2px 7px;min-width:24px;text-align:center;}
+  .fase-num{font-size:11px;font-family:var(--fuente-titulo);color:var(--tinta-suave);background:var(--acero);border-radius:4px;padding:2px 7px;min-width:24px;text-align:center;}
   .fase-nombre{font-size:13px;font-weight:500;flex:1;}
   .fase-estado-badge{font-size:10px;padding:2px 8px;border-radius:10px;}
-  .fase-estado-pendiente{background:rgba(136,136,160,.15);color:var(--text2);}
-  .fase-estado-en_curso{background:rgba(110,231,183,.15);color:var(--accent);}
-  .fase-estado-completada{background:rgba(74,222,128,.15);color:var(--success);}
-  .fase-estado-pausada{background:rgba(251,191,36,.15);color:var(--warning);}
-  .fase-horas{display:flex;gap:16px;font-size:12px;font-family:'DM Mono',monospace;}
-  .fase-horas span{color:var(--text2);font-family:'DM Sans',monospace;font-size:11px;}
-  .fase-barra{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px;}
+  .fase-estado-pendiente{background:rgba(85,101,122,.15);color:var(--tinta-suave);}
+  .fase-estado-en_curso{background:rgba(0,39,77,.15);color:var(--azul);}
+  .fase-estado-completada{background:rgba(27,127,75,.15);color:var(--exito);}
+  .fase-estado-pausada{background:rgba(179,92,0,.15);color:var(--alerta);}
+  .fase-horas{display:flex;gap:16px;font-size:12px;font-family:var(--fuente-titulo);}
+  .fase-horas span{color:var(--tinta-suave);font-family:var(--fuente);font-size:11px;}
+  .fase-barra{height:6px;background:var(--acero);border-radius:3px;overflow:hidden;margin-top:4px;}
   .fase-barra-fill{height:100%;border-radius:3px;transition:width .5s;}
-  .fase-ings{font-size:11px;color:var(--text2);margin-top:4px;}
+  .fase-ings{font-size:11px;color:var(--tinta-suave);margin-top:4px;}
   .resumen-fases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
-  .resumen-item{background:var(--surface2);border-radius:8px;padding:12px;text-align:center;}
-  .resumen-item-val{font-size:20px;font-weight:600;font-family:'DM Mono',monospace;}
-  .resumen-item-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  .resumen-item{background:var(--acero);border-radius:8px;padding:12px;text-align:center;}
+  .resumen-item-val{font-size:20px;font-weight:600;font-family:var(--fuente-titulo);}
+  .resumen-item-label{font-size:10px;color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
 </style>
+<link rel="stylesheet" href="assets/estilos.css">
+<script src="assets/app.js"></script>
 </head>
 <body>
 <header>
-  <div class="logo">Ing<span>Control</span> · <span>Dashboard</span></div>
-  <nav class="nav">
-    <a href="index.html">Ingenieros</a>
-    <a href="proyectos.html">Proyectos</a>
-    <a href="actividades.html">Actividades</a>
-    <a href="registro.html">Registro</a>
-    <a href="dashboard.html" class="active">Dashboard</a>
-  </nav>
+  <a class="logo" href="dashboard.html">IngControl<small>Herrajes Andina · Dashboard</small></a>
+  <nav class="nav" id="menu" aria-label="Menú principal"></nav>
 </header>
 
 <div class="container">
@@ -158,12 +156,12 @@
     <div class="stat-card">
       <div class="stat-label">Horas este mes</div>
       <div class="stat-value green" id="s-horas-mes">—</div>
-      <div style="font-size:10px;color:var(--text2);margin-top:2px;">de <span id="s-horas-mes-proy" style="color:var(--accent2);">—</span> proyectadas</div>
+      <div style="font-size:10px;color:var(--tinta-suave);margin-top:2px;">de <span id="s-horas-mes-proy" style="color:var(--azul-medio);">—</span> proyectadas</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">Horas esta semana</div>
       <div class="stat-value purple" id="s-horas-semana">—</div>
-      <div style="font-size:10px;color:var(--text2);margin-top:2px;">de <span id="s-horas-semana-proy" style="color:var(--accent2);">—</span> proyectadas</div>
+      <div style="font-size:10px;color:var(--tinta-suave);margin-top:2px;">de <span id="s-horas-semana-proy" style="color:var(--azul-medio);">—</span> proyectadas</div>
     </div>
     <div class="stat-card"><div class="stat-label">Registros hoy</div><div class="stat-value yellow" id="s-hoy">—</div></div>
   </div>
@@ -175,13 +173,13 @@
       <div id="dept-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
         <div>
-          <div style="font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Horas ejecutadas</div>
+          <div style="font-size:10px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Horas ejecutadas</div>
           <div class="chart-wrap" style="height:160px;">
             <canvas id="chart-dept" role="img" aria-label="Horas por departamento"></canvas>
           </div>
         </div>
         <div>
-          <div style="font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Proyectos activos</div>
+          <div style="font-size:10px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;text-align:center;">Proyectos activos</div>
           <div class="chart-wrap" style="height:160px;">
             <canvas id="chart-dept-proy" role="img" aria-label="Proyectos por departamento"></canvas>
           </div>
@@ -243,7 +241,7 @@
     <div class="modal-header">
       <div>
         <div style="font-size:18px;font-weight:600;" id="ing-det-nombre">—</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:4px;" id="ing-det-cargo">—</div>
+        <div style="font-size:12px;color:var(--tinta-suave);margin-top:4px;" id="ing-det-cargo">—</div>
       </div>
       <button class="modal-close" onclick="cerrarDetalleIng()">✕</button>
     </div>
@@ -261,7 +259,7 @@
         <div class="resumen-item-label">Proyectos activos</div>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Detalle por proyecto y fase</div>
+    <div style="font-size:11px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Detalle por proyecto y fase</div>
     <div id="ing-det-proyectos-list"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
   </div>
 </div>
@@ -272,7 +270,7 @@
     <div class="modal-header">
       <div>
         <div style="font-size:18px;font-weight:600;" id="det-nombre">—</div>
-        <div style="font-size:12px;color:var(--text2);margin-top:4px;" id="det-meta">—</div>
+        <div style="font-size:12px;color:var(--tinta-suave);margin-top:4px;" id="det-meta">—</div>
       </div>
       <button class="modal-close" onclick="cerrarDetalle()">✕</button>
     </div>
@@ -290,7 +288,7 @@
         <div class="resumen-item-label">Avance general</div>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Detalle por fase</div>
+    <div style="font-size:11px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Detalle por fase</div>
     <div id="det-fases"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
   </div>
 </div>
@@ -299,7 +297,7 @@
 </div>
 
 <script>
-const API = 'https://primary-production-420b7.up.railway.app/webhook/dashboard';
+const API = IC.API+'dashboard';
 let chartDept = null;
 
 async function consultar(accion, datos={}) {
@@ -321,7 +319,7 @@ function getMes() { return parseInt(document.getElementById('filtro-mes').value)
 function getAnio() { return parseInt(document.getElementById('filtro-anio').value); }
 
 const meses = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const coloresDept = { comercial:'#818cf8', ingenieria:'#6ee7b7', fabricacion:'#fbbf24', interno:'#8888a0' };
+const coloresDept = { comercial:'#3A6491', ingenieria:'#00274D', fabricacion:'#B35C00', interno:'#55657A' };
 const avColors = ['av-0','av-1','av-2','av-3','av-4'];
 
 async function cargarResumen() {
@@ -352,22 +350,22 @@ async function cargarHorasDept() {
     const hProy = parseFloat(d.horas_proyectadas)||0;
     const pctEjec = Math.round(hEjec/maxVal*100);
     const pctProy = Math.round(hProy/maxVal*100);
-    const col = coloresDept[d.departamento]||'#8888a0';
+    const col = coloresDept[d.departamento]||'#55657A';
     const proyActivos = parseInt(d.proyectos_activos)||0;
     const totalProy = parseInt(d.total_proyectos)||0;
     return `<div style="margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="bar-label" style="margin:0;">${labels[d.departamento]||d.departamento}</span>
-          <span style="font-size:10px;color:var(--text2);">${proyActivos} activo${proyActivos!==1?'s':''} / ${totalProy} total</span>
+          <span style="font-size:10px;color:var(--tinta-suave);">${proyActivos} activo${proyActivos!==1?'s':''} / ${totalProy} total</span>
         </div>
-        <div style="display:flex;gap:10px;font-size:11px;font-family:'DM Mono',monospace;">
-          <span style="color:var(--text2);">Proy: <span style="color:var(--accent2);">${hProy}h</span></span>
-          <span style="color:var(--text2);">Ejec: <span style="color:${col};">${hEjec}h</span></span>
+        <div style="display:flex;gap:10px;font-size:11px;font-family:var(--fuente-titulo);">
+          <span style="color:var(--tinta-suave);">Proy: <span style="color:var(--azul-medio);">${hProy}h</span></span>
+          <span style="color:var(--tinta-suave);">Ejec: <span style="color:${col};">${hEjec}h</span></span>
         </div>
       </div>
-      <div style="position:relative;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;">
-        <div style="position:absolute;top:0;left:0;height:100%;width:${pctProy}%;background:var(--accent2);opacity:0.25;border-radius:4px;"></div>
+      <div style="position:relative;height:8px;background:var(--acero);border-radius:4px;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;height:100%;width:${pctProy}%;background:var(--azul-medio);opacity:0.25;border-radius:4px;"></div>
         <div style="position:absolute;top:0;left:0;height:100%;width:${pctEjec}%;background:${col};border-radius:4px;"></div>
       </div>
     </div>`;
@@ -381,7 +379,7 @@ async function cargarHorasDept() {
       labels: data.map(d=>labels[d.departamento]||d.departamento),
       datasets: [{
         data: data.map(d=>parseFloat(d.horas_ejecutadas)||0),
-        backgroundColor: data.map(d=>coloresDept[d.departamento]||'#8888a0'),
+        backgroundColor: data.map(d=>coloresDept[d.departamento]||'#55657A'),
         borderWidth: 0
       }]
     },
@@ -400,7 +398,7 @@ async function cargarHorasDept() {
       labels: data.map(d=>labels[d.departamento]||d.departamento),
       datasets: [{
         data: data.map(d=>parseInt(d.proyectos_activos)||0),
-        backgroundColor: data.map(d=>coloresDept[d.departamento]||'#8888a0'),
+        backgroundColor: data.map(d=>coloresDept[d.departamento]||'#55657A'),
         borderWidth: 0
       }]
     },
@@ -428,7 +426,7 @@ async function cargarCargaIngenieros() {
     const proyectos = parseInt(ing.proyectos_activos)||0;
     const pctEjec = Math.min(Math.round(ejecutadas/disponibles*100), 150);
     const pctProy = Math.min(Math.round(proyectadas/disponibles*100), 150);
-    const color = pctEjec > 100 ? '#f87171' : pctEjec > 80 ? '#fbbf24' : '#6ee7b7';
+    const color = pctEjec > 100 ? '#7F0000' : pctEjec > 80 ? '#B35C00' : '#00274D';
     const iniciales = ing.ingeniero.split(' ').map(n=>n[0]).slice(0,2).join('');
     return `<div class="ing-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px 0;cursor:pointer;" onclick="verDetalleIng(${ing.id||0}, '${(ing.ingeniero||'').replace(/'/g,"\'")}', '${(ing.cargo||'').replace(/'/g,"\'")}', ${ejecutadas}, ${proyectadas}, ${proyectos})">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -444,20 +442,20 @@ async function cargarCargaIngenieros() {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:40px;">
         <div>
-          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;font-family:'DM Mono',monospace;">EJECUTADO VS DISPONIBLE</div>
-          <div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+          <div style="font-size:10px;color:var(--tinta-suave);margin-bottom:3px;font-family:var(--fuente-titulo);">EJECUTADO VS DISPONIBLE</div>
+          <div style="height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
             <div style="width:${Math.min(pctEjec,100)}%;height:100%;background:${color};border-radius:3px;"></div>
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-top:2px;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tinta-suave);margin-top:2px;">
             <span>${ejecutadas}h real</span><span>${disponibles}h disp.</span>
           </div>
         </div>
         <div>
-          <div style="font-size:10px;color:var(--text2);margin-bottom:3px;font-family:'DM Mono',monospace;">PROYECTADO TOTAL</div>
-          <div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
-            <div style="width:${Math.min(pctProy,100)}%;height:100%;background:var(--accent2);border-radius:3px;"></div>
+          <div style="font-size:10px;color:var(--tinta-suave);margin-bottom:3px;font-family:var(--fuente-titulo);">PROYECTADO TOTAL</div>
+          <div style="height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
+            <div style="width:${Math.min(pctProy,100)}%;height:100%;background:var(--azul-medio);border-radius:3px;"></div>
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-top:2px;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tinta-suave);margin-top:2px;">
             <span>${proyectadas}h proy.</span><span>${pctProy}% carga</span>
           </div>
         </div>
@@ -472,26 +470,26 @@ async function cargarHorasActividad() {
   if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos este período</div>'; return; }
   const max = Math.max(...data.map(d=>parseFloat(d.horas_reales)||0));
   const tipoLabels = {proyecto:'Proyecto',reunion:'Reunión',capacitacion:'Capacitación',administrativo:'Administrativo',otro:'Otro'};
-  const tipoColors = {proyecto:'var(--accent2)',reunion:'var(--accent)',capacitacion:'var(--warning)',administrativo:'var(--danger)',otro:'var(--text2)'};
+  const tipoColors = {proyecto:'var(--azul-medio)',reunion:'var(--azul)',capacitacion:'var(--alerta)',administrativo:'var(--rojo)',otro:'var(--tinta-suave)'};
   const totalHoras = data.reduce((s,d)=>s+parseFloat(d.horas_reales||0),0);
   container.innerHTML = data.map(d => {
     const h = parseFloat(d.horas_reales)||0;
     const pct = max ? Math.round(h/max*100) : 0;
     const pctTotal = totalHoras ? Math.round(h/totalHoras*100) : 0;
-    const col = tipoColors[d.actividad]||'var(--accent2)';
+    const col = tipoColors[d.actividad]||'var(--azul-medio)';
     const label = tipoLabels[d.actividad]||d.actividad;
     return `<div style="margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:13px;font-weight:500;color:var(--text);">${label}</span>
-          <span style="font-size:10px;color:var(--text2);">${d.veces_ejecutada} registro${d.veces_ejecutada!=1?'s':''} · ${d.ingenieros||0} ingeniero${d.ingenieros!=1?'s':''}</span>
+          <span style="font-size:13px;font-weight:500;color:var(--tinta);">${label}</span>
+          <span style="font-size:10px;color:var(--tinta-suave);">${d.veces_ejecutada} registro${d.veces_ejecutada!=1?'s':''} · ${d.ingenieros||0} ingeniero${d.ingenieros!=1?'s':''}</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:10px;color:var(--text2);">${pctTotal}%</span>
-          <span style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace;color:${col};">${h}h</span>
+          <span style="font-size:10px;color:var(--tinta-suave);">${pctTotal}%</span>
+          <span style="font-size:13px;font-weight:600;font-family:var(--fuente-titulo);color:${col};">${h}h</span>
         </div>
       </div>
-      <div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+      <div style="height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
         <div style="width:${pct}%;height:100%;background:${col};border-radius:3px;transition:width .4s;"></div>
       </div>
     </div>`;
@@ -509,22 +507,22 @@ async function cargarProyectadoVsReal() {
     const avance = parseFloat(p.porcentaje_avance)||0;
     const diffClass = desv > 0 ? 'diff-pos' : desv < 0 ? 'diff-neg' : 'diff-ok';
     const diffText = desv > 0 ? `+${desv}h` : desv < 0 ? `${desv}h` : '0h';
-    const avanceColor = avance >= 100 ? '#f87171' : avance >= 75 ? '#fbbf24' : '#6ee7b7';
+    const avanceColor = avance >= 100 ? '#7F0000' : avance >= 75 ? '#B35C00' : '#00274D';
     return `<tr style="cursor:pointer;" onclick="verDetalle(${p.id||0}, '${(p.proyecto||'').replace(/'/g,"\'")}', '${p.tipo_proyecto||''}', '${p.complejidad||''}', ${p.horas_proyectadas||0}, ${p.horas_reales||0}, ${avance})">
       <td>
         <div style="font-weight:500;font-size:13px;">${p.proyecto}</div>
-        <div style="font-size:10px;color:var(--text2);">${p.complejidad||''}</div>
+        <div style="font-size:10px;color:var(--tinta-suave);">${p.complejidad||''}</div>
       </td>
-      <td><span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(129,140,248,.15);color:var(--accent2);">${tipoLabels[p.tipo_proyecto]||p.tipo_proyecto||'—'}</span></td>
-      <td style="font-family:'DM Mono',monospace;text-align:center;">${p.total_fases||0}</td>
-      <td style="font-family:'DM Mono',monospace;">${p.horas_proyectadas||0}h</td>
-      <td style="font-family:'DM Mono',monospace;">${p.horas_reales||0}h</td>
+      <td><span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(58,100,145,.15);color:var(--azul-medio);">${tipoLabels[p.tipo_proyecto]||p.tipo_proyecto||'—'}</span></td>
+      <td style="font-family:var(--fuente-titulo);text-align:center;">${p.total_fases||0}</td>
+      <td style="font-family:var(--fuente-titulo);">${p.horas_proyectadas||0}h</td>
+      <td style="font-family:var(--fuente-titulo);">${p.horas_reales||0}h</td>
       <td>
         <div style="display:flex;align-items:center;gap:6px;">
-          <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;">
+          <div style="flex:1;height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
             <div style="width:${Math.min(avance,100)}%;height:100%;background:${avanceColor};border-radius:3px;"></div>
           </div>
-          <span style="font-size:11px;font-family:'DM Mono',monospace;color:${avanceColor};min-width:35px;">${avance}%</span>
+          <span style="font-size:11px;font-family:var(--fuente-titulo);color:${avanceColor};min-width:35px;">${avance}%</span>
         </div>
       </td>
       <td class="${diffClass}">${diffText}</td>
@@ -542,7 +540,7 @@ async function verDetalle(proyId, proyNombre, tipoProyecto, complejidad, hProyec
   document.getElementById('det-meta').textContent = (tipoLabels[tipoProyecto]||tipoProyecto||'—') + ' · ' + (complejidad||'—');
   document.getElementById('det-proyectado').textContent = (hProyectadas||0)+'h';
   document.getElementById('det-real').textContent = (hReales||0)+'h';
-  const avanceColor = avance >= 100 ? '#f87171' : avance >= 75 ? '#fbbf24' : '#6ee7b7';
+  const avanceColor = avance >= 100 ? '#7F0000' : avance >= 75 ? '#B35C00' : '#00274D';
   document.getElementById('det-avance').textContent = (avance||0)+'%';
   document.getElementById('det-avance').style.color = avanceColor;
   document.getElementById('det-fases').innerHTML = '<div class="loading-text"><span class="spinner"></span>Cargando fases...</div>';
@@ -551,7 +549,7 @@ async function verDetalle(proyId, proyNombre, tipoProyecto, complejidad, hProyec
   // Usar el webhook de proyecto-fases que ya existe y funciona
   let fases = [];
   try {
-    const res = await fetch('https://primary-production-420b7.up.railway.app/webhook/proyecto-fases', {
+    const res = await fetch(IC.API+'proyecto-fases', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({accion:'listar', proyecto_id: proyId})
@@ -568,7 +566,7 @@ async function verDetalle(proyId, proyNombre, tipoProyecto, complejidad, hProyec
     const reales = parseFloat(f.horas_reales)||0;
     const avanceFase = estimadas > 0 ? Math.round((reales/estimadas)*100*10)/10 : 0;
     const desv = Math.round((reales - estimadas)*100)/100;
-    const color = avanceFase > 100 ? '#f87171' : avanceFase === 100 ? '#4ade80' : avanceFase >= 75 ? '#fbbf24' : '#6ee7b7';
+    const color = avanceFase > 100 ? '#7F0000' : avanceFase === 100 ? '#1B7F4B' : avanceFase >= 75 ? '#B35C00' : '#00274D';
     const estadoCalc = reales <= 0 ? 'pendiente' : avanceFase >= 100 ? 'completada' : 'en_curso';
     const estadoClass = 'fase-estado-'+estadoCalc;
     return `<div class="fase-row">
@@ -576,7 +574,7 @@ async function verDetalle(proyId, proyNombre, tipoProyecto, complejidad, hProyec
         <div class="fase-num">${f.orden}</div>
         <div class="fase-nombre">${f.nombre||f.fase||'—'}</div>
         <span class="fase-estado-badge ${estadoClass}">${estadoCalc}</span>
-        ${reales > 0 && desv > 0 ? `<span style="font-size:11px;color:var(--danger);font-family:'DM Mono',monospace;">+${desv}h sobre estimado</span>` : reales > 0 && desv < 0 ? `<span style="font-size:11px;color:var(--accent);font-family:'DM Mono',monospace;">${Math.abs(desv)}h por ejecutar</span>` : ''}
+        ${reales > 0 && desv > 0 ? `<span style="font-size:11px;color:var(--rojo);font-family:var(--fuente-titulo);">+${desv}h sobre estimado</span>` : reales > 0 && desv < 0 ? `<span style="font-size:11px;color:var(--azul);font-family:var(--fuente-titulo);">${Math.abs(desv)}h por ejecutar</span>` : ''}
       </div>
       <div class="fase-barra"><div class="fase-barra-fill" style="width:${Math.min(avanceFase,100)}%;background:${color};"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -608,7 +606,7 @@ async function cargarInformeDiario() {
   _diarioData = [];
   _diarioPage = 0;
   try {
-    const res = await fetch('https://primary-production-420b7.up.railway.app/webhook/informe-diario', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_diario'})});
+    const res = await fetch(IC.API+'informe-diario', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_diario'})});
     const d = await res.json();
     _diarioData = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
   } catch(e) { _diarioData = []; }
@@ -619,7 +617,7 @@ function renderInformeDiario() {
   const container = document.getElementById('informe-diario');
   if(!_diarioData.length) { container.innerHTML='<div class="loading-text">No hay registros hoy</div>'; return; }
   const tipoLabels = {proyecto:'Proyecto',reunion:'Reunión',capacitacion:'Capacitación',administrativo:'Admin',otro:'Otro'};
-  const tipoColors = {proyecto:'var(--accent2)',reunion:'var(--accent)',capacitacion:'var(--warning)',administrativo:'var(--danger)',otro:'var(--text2)'};
+  const tipoColors = {proyecto:'var(--azul-medio)',reunion:'var(--azul)',capacitacion:'var(--alerta)',administrativo:'var(--rojo)',otro:'var(--tinta-suave)'};
   const tipoProy = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};
 
   // Group by ingeniero
@@ -637,33 +635,33 @@ function renderInformeDiario() {
 
   let html = pageEntries.map(([nombre, ing]) => {
     const regsHtml = ing.registros.map(r => `
-      <div style="display:grid;grid-template-columns:1fr auto;gap:4px;padding:6px 0;border-bottom:1px solid var(--bg);">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:4px;padding:6px 0;border-bottom:1px solid var(--acero);">
         <div>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
-            <span style="font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(129,140,248,.15);color:${tipoColors[r.tipo]||'var(--text2)'};">${tipoLabels[r.tipo]||r.tipo}</span>
-            ${r.proyecto ? `<span style="font-size:12px;font-weight:500;color:var(--text);">${r.proyecto}</span>` : ''}
-            ${r.tipo_proyecto ? `<span style="font-size:10px;color:var(--accent2);">${tipoProy[r.tipo_proyecto]||''}</span>` : ''}
+            <span style="font-size:11px;padding:1px 6px;border-radius:6px;background:rgba(58,100,145,.15);color:${tipoColors[r.tipo]||'var(--tinta-suave)'};">${tipoLabels[r.tipo]||r.tipo}</span>
+            ${r.proyecto ? `<span style="font-size:12px;font-weight:500;color:var(--tinta);">${r.proyecto}</span>` : ''}
+            ${r.tipo_proyecto ? `<span style="font-size:10px;color:var(--azul-medio);">${tipoProy[r.tipo_proyecto]||''}</span>` : ''}
           </div>
-          ${r.fase ? `<div style="font-size:11px;color:var(--accent2);">↳ ${r.fase}</div>` : ''}
-          ${r.tarea ? `<div style="font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">↳ ${r.tarea}</div>` : ''}
+          ${r.fase ? `<div style="font-size:11px;color:var(--azul-medio);">↳ ${r.fase}</div>` : ''}
+          ${r.tarea ? `<div style="font-size:11px;color:var(--tinta-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">↳ ${r.tarea}</div>` : ''}
         </div>
         <div style="text-align:right;">
-          <div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace;color:var(--accent);">${parseFloat(r.horas_reales||0).toFixed(1)}h</div>
+          <div style="font-size:13px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${parseFloat(r.horas_reales||0).toFixed(1)}h</div>
         </div>
       </div>`).join('');
 
-    return `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+    return `<div style="background:var(--acero);border-radius:10px;padding:14px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--borde);">
         <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#0f2419;">${nombre.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--azul);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#FFFFFF;">${nombre.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
           <div>
             <div style="font-size:13px;font-weight:600;">${nombre}</div>
-            <div style="font-size:11px;color:var(--text2);">${ing.cargo||''}</div>
+            <div style="font-size:11px;color:var(--tinta-suave);">${ing.cargo||''}</div>
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent);">${ing.total.toFixed(1)}h</div>
-          <div style="font-size:10px;color:var(--text2);">hoy</div>
+          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${ing.total.toFixed(1)}h</div>
+          <div style="font-size:10px;color:var(--tinta-suave);">hoy</div>
         </div>
       </div>
       ${regsHtml}
@@ -673,10 +671,10 @@ function renderInformeDiario() {
   // Pagination
   if(total > _diarioPageSize) {
     html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-      <span style="font-size:12px;color:var(--text2);">${start+1}-${Math.min(start+_diarioPageSize,total)} de ${total} ingenieros</span>
+      <span style="font-size:12px;color:var(--tinta-suave);">${start+1}-${Math.min(start+_diarioPageSize,total)} de ${total} ingenieros</span>
       <div style="display:flex;gap:6px;">
-        ${_diarioPage > 0 ? `<button onclick="_diarioPage--;renderInformeDiario();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
-        ${start+_diarioPageSize < total ? `<button onclick="_diarioPage++;renderInformeDiario();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
+        ${_diarioPage > 0 ? `<button onclick="_diarioPage--;renderInformeDiario();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
+        ${start+_diarioPageSize < total ? `<button onclick="_diarioPage++;renderInformeDiario();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
       </div>
     </div>`;
   }
@@ -687,7 +685,7 @@ function renderInformeDiario() {
 async function cargarInformeMensual() {
   let data = [];
   try {
-    const res = await fetch('https://primary-production-420b7.up.railway.app/webhook/informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual'})});
+    const res = await fetch(IC.API+'informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual'})});
     const d = await res.json();
     data = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
   } catch(e) { data = []; }
@@ -718,37 +716,37 @@ async function cargarInformeMensual() {
   let html = mEntries.map(([nombre, ing]) => {
     const proyHtml = Object.entries(ing.proyectos).map(([pNombre, p]) => {
       const fasesHtml = p.fases.map(f => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 4px 12px;border-left:2px solid var(--border);">
-          <span style="font-size:11px;color:var(--text2);">↳ ${f.fase}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 4px 12px;border-left:2px solid var(--borde);">
+          <span style="font-size:11px;color:var(--tinta-suave);">↳ ${f.fase}</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:10px;color:var(--text2);">${f.registros} reg.</span>
-            <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--accent);">${f.horas.toFixed(1)}h</span>
+            <span style="font-size:10px;color:var(--tinta-suave);">${f.registros} reg.</span>
+            <span style="font-size:12px;font-family:var(--fuente-titulo);color:var(--azul);">${f.horas.toFixed(1)}h</span>
           </div>
         </div>`).join('');
-      return `<div style="background:var(--bg);border-radius:8px;padding:8px 10px;margin-bottom:6px;">
+      return `<div style="background:var(--acero);border-radius:8px;padding:8px 10px;margin-bottom:6px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${p.fases.length?'6px':'0'};">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:12px;font-weight:500;color:var(--text);">${pNombre}</span>
-            ${p.tipo_proyecto ? `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(129,140,248,.15);color:var(--accent2);">${tipoProy[p.tipo_proyecto]||p.tipo_proyecto}</span>` : `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(110,231,183,.1);color:var(--accent);">${tipoLabels[p.tipo]||p.tipo}</span>`}
+            <span style="font-size:12px;font-weight:500;color:var(--tinta);">${pNombre}</span>
+            ${p.tipo_proyecto ? `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(58,100,145,.15);color:var(--azul-medio);">${tipoProy[p.tipo_proyecto]||p.tipo_proyecto}</span>` : `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(0,39,77,.1);color:var(--azul);">${tipoLabels[p.tipo]||p.tipo}</span>`}
           </div>
-          <span style="font-size:13px;font-family:'DM Mono',monospace;font-weight:600;color:var(--accent);">${p.total.toFixed(1)}h</span>
+          <span style="font-size:13px;font-family:var(--fuente-titulo);font-weight:600;color:var(--azul);">${p.total.toFixed(1)}h</span>
         </div>
         ${fasesHtml}
       </div>`;
     }).join('');
 
-    return `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+    return `<div style="background:var(--acero);border-radius:10px;padding:14px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--borde);">
         <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;">${nombre.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--azul-medio);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white;">${nombre.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
           <div>
             <div style="font-size:13px;font-weight:600;">${nombre}</div>
-            <div style="font-size:11px;color:var(--text2);">${ing.cargo||''}</div>
+            <div style="font-size:11px;color:var(--tinta-suave);">${ing.cargo||''}</div>
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent);">${ing.total.toFixed(1)}h</div>
-          <div style="font-size:10px;color:var(--text2);">este mes</div>
+          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${ing.total.toFixed(1)}h</div>
+          <div style="font-size:10px;color:var(--tinta-suave);">este mes</div>
         </div>
       </div>
       ${proyHtml}
@@ -758,10 +756,10 @@ async function cargarInformeMensual() {
   // Mensual pagination
   if(mTotal > 5) {
     html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-      <span style="font-size:12px;color:var(--text2);">${mStart+1}-${Math.min(mStart+5,mTotal)} de ${mTotal} ingenieros</span>
+      <span style="font-size:12px;color:var(--tinta-suave);">${mStart+1}-${Math.min(mStart+5,mTotal)} de ${mTotal} ingenieros</span>
       <div style="display:flex;gap:6px;">
-        ${window._mensualPage > 0 ? `<button onclick="window._mensualPage--;cargarInformeMensual();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
-        ${mStart+5 < mTotal ? `<button onclick="window._mensualPage++;cargarInformeMensual();" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
+        ${window._mensualPage > 0 ? `<button onclick="window._mensualPage--;cargarInformeMensual();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
+        ${mStart+5 < mTotal ? `<button onclick="window._mensualPage++;cargarInformeMensual();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
       </div>
     </div>`;
   }
@@ -782,7 +780,7 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
 
   let data = [];
   try {
-    const res = await fetch('https://primary-production-420b7.up.railway.app/webhook/detalle-ingeniero', {
+    const res = await fetch(IC.API+'detalle-ingeniero', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ingeniero_id: ingId})
@@ -822,34 +820,34 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
       const ingEnProy = parseInt(f.ingenieros_en_proyecto)||1;
       const hCorresponde = hEst > 0 ? Math.round(hEst/ingEnProy*10)/10 : 0;
       const pct = hCorresponde > 0 ? Math.min(Math.round(hIng/hCorresponde*100), 150) : 0;
-      const color = pct > 100 ? '#f87171' : pct === 100 ? '#4ade80' : pct >= 75 ? '#fbbf24' : '#6ee7b7';
-      return `<div style="display:grid;grid-template-columns:140px 1fr 60px 50px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bg);">
-        <div style="font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.orden}. ${f.fase}</div>
-        <div style="height:5px;background:var(--bg);border-radius:3px;overflow:hidden;">
+      const color = pct > 100 ? '#7F0000' : pct === 100 ? '#1B7F4B' : pct >= 75 ? '#B35C00' : '#00274D';
+      return `<div style="display:grid;grid-template-columns:140px 1fr 60px 50px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--acero);">
+        <div style="font-size:12px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.orden}. ${f.fase}</div>
+        <div style="height:5px;background:var(--acero);border-radius:3px;overflow:hidden;">
           <div style="width:${Math.min(pct,100)}%;height:100%;background:${color};border-radius:3px;transition:width .4s;"></div>
         </div>
-        <div style="font-size:11px;font-family:'DM Mono',monospace;color:${hIng>0?color:'var(--text2)'};text-align:right;">${hIng}h</div>
-        <div style="font-size:10px;color:var(--text2);text-align:right;">/ ${hCorresponde}h</div>
+        <div style="font-size:11px;font-family:var(--fuente-titulo);color:${hIng>0?color:'var(--tinta-suave)'};text-align:right;">${hIng}h</div>
+        <div style="font-size:10px;color:var(--tinta-suave);text-align:right;">/ ${hCorresponde}h</div>
       </div>`;
     }).join('');
 
-    const estadoColor = p.estado==='en_curso'?'var(--accent)':p.estado==='completado'?'var(--success)':'var(--text2)';
+    const estadoColor = p.estado==='en_curso'?'var(--azul)':p.estado==='completado'?'var(--exito)':'var(--tinta-suave)';
     
-    return `<div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid var(--border);">
+    return `<div style="background:var(--acero);border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid var(--borde);">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
         <div>
-          <div style="font-size:14px;font-weight:600;color:var(--text);">${p.nombre}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--tinta);">${p.nombre}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
             <span style="font-size:10px;color:${estadoColor};text-transform:uppercase;letter-spacing:.04em;">${p.estado||''}</span>
-            ${p.tipo ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(129,140,248,.15);color:var(--accent2);">${TIPO_LABELS_ING[p.tipo]||p.tipo}</span>` : ''}
+            ${p.tipo ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(58,100,145,.15);color:var(--azul-medio);">${TIPO_LABELS_ING[p.tipo]||p.tipo}</span>` : ''}
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:16px;font-weight:600;font-family:'DM Mono',monospace;color:var(--accent);">${totalProy.toFixed(1)}h</div>
-          <div style="font-size:10px;color:var(--text2);">mis horas</div>
+          <div style="font-size:16px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${totalProy.toFixed(1)}h</div>
+          <div style="font-size:10px;color:var(--tinta-suave);">mis horas</div>
         </div>
       </div>
-      ${todasFases.length > 0 ? fasesHtml : '<div style="font-size:12px;color:var(--text2);padding:6px 0;">Sin fases definidas</div>'}
+      ${todasFases.length > 0 ? fasesHtml : '<div style="font-size:12px;color:var(--tinta-suave);padding:6px 0;">Sin fases definidas</div>'}
     </div>`;
   }).join('');
 

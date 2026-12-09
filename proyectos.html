@@ -584,8 +584,9 @@ async function cargarAsignados() {
       body: JSON.stringify({proyecto_id: gestionandoId})
     });
     const text = await res.text();
-    const clean = text.startsWith('=') ? text.slice(1) : text;
-    const data = JSON.parse(clean);
+    const clean = (text.startsWith('=') ? text.slice(1) : text).trim();
+    // N8N responde vacío cuando el proyecto aún no tiene ingenieros: es lista vacía, no error
+    const data = clean ? JSON.parse(clean) : [];
     const lista = Array.isArray(data) ? data : [];
     document.getElementById('gestion-loading').style.display = 'none';
     const list = document.getElementById('gestion-list');

@@ -332,9 +332,9 @@ async function recargar() {
     const selArea = document.getElementById('filtro-area');
     // Estados y áreas fijos según el formulario de proyectos
     selEstado.innerHTML = `
-      <option value="todos">Todos los estados</option>
+      <option value="todos" selected>Todos los estados</option>
       <option value="cotizacion">Cotización</option>
-      <option value="en_curso" selected>En curso</option>
+      <option value="en_curso">En curso</option>
       <option value="pausado">Pausado</option>
       <option value="completado">Completado</option>
       <option value="cancelado">Cancelado</option>
@@ -381,7 +381,8 @@ function renderGantt(conservar) {
   const escala = document.getElementById('filtro-escala').value;
 
   const datos = allData.filter(d => {
-    if(estado!=='todos' && d.proyecto.estado!==estado) return false;
+    // "Todos" no incluye cancelados (igual que en Proyectos); se ven solo si se escoge "Cancelado"
+    if(estado==='todos' ? d.proyecto.estado==='cancelado' : d.proyecto.estado!==estado) return false;
     if(tipo!=='todos'   && d.proyecto.tipo_proyecto!==tipo) return false;
     if(area!=='todos'   && d.proyecto.departamento_solicitante!==area) return false;
     return IC.coincide(d.proyecto, q, ['nombre','cliente_nombre','ingenieros_asignados', p => TIPO_TXT_CRONO[p.tipo_proyecto]]);
@@ -687,6 +688,26 @@ function closeModal(e) {
 
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal({target:document.getElementById('modal-overlay')}); });
 
+// Tipos de proyecto: se leen del maestro (Tipos de proyecto), así los tipos nuevos aparecen en el filtro
+async function cargarTiposFiltro() {
+  try {
+    const tipos = IC.lista(await IC.post('tipos-proyecto', {accion:'listar'})).filter(t => t.activo != 0);
+    if (!tipos.length) return;
+    const extra = ['#3A6491','#00274D','#808EA4','#B35C00','#55657A','#7F0000'];
+    tipos.forEach((t, i) => {
+      const bonito = t.nombre.replace(/_/g,' ').replace(/^\w/, c => c.toUpperCase());
+      if (!TIPO_LABELS[t.nombre])    TIPO_LABELS[t.nombre]    = bonito;
+      if (!TIPO_TXT_CRONO[t.nombre]) TIPO_TXT_CRONO[t.nombre] = bonito;
+      if (!TIPO_COLORS[t.nombre])    TIPO_COLORS[t.nombre]    = extra[i % extra.length];
+    });
+    const sel = document.getElementById('filtro-tipo'), antes = sel.value;
+    sel.innerHTML = '<option value="todos">Todos los tipos</option>' +
+      tipos.map(t => `<option value="${t.nombre}">${TIPO_TXT_CRONO[t.nombre]}</option>`).join('');
+    sel.value = [...sel.options].some(o => o.value === antes) ? antes : 'todos';
+  } catch (e) { /* si falla, queda la lista fija */ }
+}
+
+cargarTiposFiltro();
 recargar();
 </script>
 </body>

@@ -413,20 +413,20 @@ function onFaseChange() {
   const disponibles = estimadas - reales;
 
   document.getElementById('fi-estimadas').textContent = estimadas ? estimadas+'h' : '—';
-  document.getElementById('fi-reales').textContent = reales.toFixed(1)+'h';
+  document.getElementById('fi-reales').textContent = (Math.round(reales*100)/100)+'h';
 
   const dispEl = document.getElementById('fi-disponibles');
   if(!estimadas) {
     dispEl.textContent = '—';
     dispEl.className = '';
   } else if(disponibles > 0) {
-    dispEl.textContent = disponibles.toFixed(1)+'h';
+    dispEl.textContent = (Math.round(disponibles*100)/100)+'h';
     dispEl.className = 'ok';
   } else if(disponibles === 0) {
     dispEl.textContent = '0h';
     dispEl.className = 'warn';
   } else {
-    dispEl.textContent = disponibles.toFixed(1)+'h';
+    dispEl.textContent = (Math.round(disponibles*100)/100)+'h';
     dispEl.className = 'danger';
   }
 
@@ -462,15 +462,20 @@ function setTipo(tipo, btn) {
 }
 
 function actualizarStats() {
-  const hoy = fechaLocal(new Date());
-  const semana = fechaLocal(new Date(Date.now() - 7*24*60*60*1000));
-  const mes = new Date().getMonth();
-  const anio = new Date().getFullYear();
-  const horasHoy = registros.filter(r=>r.fecha?.startsWith(hoy)).reduce((s,r)=>s+parseFloat(r.horas_reales||0),0);
-  const horasSemana = registros.filter(r=>r.fecha>=semana).reduce((s,r)=>s+parseFloat(r.horas_reales||0),0);
-  const regMes = registros.filter(r=>{const d=new Date(r.fecha);return d.getMonth()===mes&&d.getFullYear()===anio;}).length;
-  document.getElementById('stat-hoy').textContent = horasHoy.toFixed(1)+'h';
-  document.getElementById('stat-semana').textContent = horasSemana.toFixed(1)+'h';
+  // Fechas como texto aaaa-mm-dd en hora de Colombia: comparar texto evita que new Date('2026-11-01')
+  // se convierta en el 31 de octubre por la zona horaria.
+  const ahora = new Date();
+  const hoy = fechaLocal(ahora);
+  const lunes = new Date(ahora); lunes.setDate(ahora.getDate() - ((ahora.getDay()+6)%7));   // semana de lunes a domingo, igual que el Dashboard
+  const semana = fechaLocal(lunes);
+  const mesTxt = hoy.slice(0,7);
+  const f = r => String(r.fecha||'').slice(0,10);
+  const suma = l => Math.round(l.reduce((s,r)=>s+(parseFloat(r.horas_reales)||0),0)*100)/100;
+  const horasHoy = suma(registros.filter(r=>f(r)===hoy));
+  const horasSemana = suma(registros.filter(r=>f(r)>=semana && f(r)<=hoy));
+  const regMes = registros.filter(r=>f(r).slice(0,7)===mesTxt).length;
+  document.getElementById('stat-hoy').textContent = horasHoy+'h';
+  document.getElementById('stat-semana').textContent = horasSemana+'h';
   document.getElementById('stat-mes').textContent = regMes;
 }
 
@@ -497,7 +502,7 @@ function renderTabla(lista) {
     </td>
     <td style="font-size:12px;color:var(--azul-medio);">${r.fase_nombre||'—'}</td>
     <td style="font-size:12px;color:var(--tinta-suave);">${r.fase_nombre ? (r.descripcion||'—') : (r.proyecto_nombre ? '—' : (r.descripcion||'—'))}</td>
-    <td class="mono" style="font-weight:500;">${parseFloat(r.horas_reales||0).toFixed(1)}h</td>
+    <td class="mono" style="font-weight:500;">${Math.round((parseFloat(r.horas_reales)||0)*100)/100}h</td>
     <td><button class="btn btn-danger" onclick="eliminar(${r.id})">✕</button></td>
   </tr>`).join('');
 }

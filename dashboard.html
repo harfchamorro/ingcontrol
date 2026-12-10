@@ -274,6 +274,7 @@
       <div class="card">
         <div class="card-title">Horas por actividad</div>
         <div class="card-tools"><div class="buscador"><input type="search" id="buscar-act" placeholder="Buscar actividad o fase…" aria-label="Buscar actividad o fase…"></div></div>
+        <div id="act-total" class="stat-nota" style="margin:-4px 0 10px;"></div>
         <div id="act-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
         <nav class="paginador" id="pag-act" aria-label="Paginación de horas por actividad" hidden></nav>
       </div>
@@ -564,7 +565,7 @@ function itemActividad(d) {
   const tipoColors = {proyecto:'var(--azul-medio)',reunion:'var(--azul)',capacitacion:'var(--alerta)',administrativo:'var(--rojo)',otro:'var(--tinta-suave)'};
   const h = parseFloat(d.horas_reales)||0;
   const pct = actStats.max ? Math.round(h/actStats.max*100) : 0;
-  const pctTotal = actStats.total ? Math.round(h/actStats.total*100) : 0;
+  const pctTotal = d._pct ?? 0;
   const col = tipoColors[d.actividad]||'var(--azul-medio)';
   const label = tipoLabels[d.actividad]||d.actividad;
   return `<div style="margin-bottom:12px;">
@@ -574,7 +575,7 @@ function itemActividad(d) {
           <span style="font-size:10px;color:var(--tinta-suave);">${d.veces_ejecutada} registro${d.veces_ejecutada!=1?'s':''} · ${d.ingenieros||0} ingeniero${d.ingenieros!=1?'s':''}</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:10px;color:var(--tinta-suave);">${pctTotal}%</span>
+          <span style="font-size:11px;color:var(--tinta-suave);">${pctTotal.toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})}% del tiempo</span>
           <span style="font-size:13px;font-weight:600;font-family:var(--fuente-titulo);color:${col};">${h}h</span>
         </div>
       </div>
@@ -589,6 +590,17 @@ async function cargarHorasActividad() {
   const data = await consultar('horas_por_actividad', rango());
   // Máximo y total sobre TODAS las actividades del periodo, no solo la página
   actStats = { max: Math.max(0, ...data.map(d=>parseFloat(d.horas_reales)||0)), total: data.reduce((s,d)=>s+(parseFloat(d.horas_reales)||0),0) };
+  // Porcentaje del tiempo con 1 decimal que SIEMPRE suma 100,0 % (método del mayor residuo):
+  // se redondea hacia abajo y las décimas que faltan se reparten entre los que tenían mayor residuo.
+  if (actStats.total > 0) {
+    const base = data.map(d => (parseFloat(d.horas_reales)||0) / actStats.total * 1000);
+    const piso = base.map(Math.floor);
+    let faltan = 1000 - piso.reduce((a,b)=>a+b,0);
+    base.map((v,i)=>[v-piso[i], i]).sort((a,b)=>b[0]-a[0]).forEach(([,i]) => { if (faltan > 0) { piso[i]++; faltan--; } });
+    data.forEach((d,i) => { d._pct = piso[i] / 10; });
+  }
+  const tot = document.getElementById('act-total');
+  if (tot) tot.innerHTML = data.length ? `Total del periodo: <b>${Math.round(actStats.total*100)/100} h</b> · los porcentajes suman 100 %` : '';
   listaAct.cargar(data);
 }
 
@@ -740,7 +752,7 @@ function itemDiario(g) {
           ${r.tarea ? `<div style="font-size:11px;color:var(--tinta-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">↳ ${r.tarea}</div>` : ''}
         </div>
         <div style="text-align:right;">
-          <div style="font-size:13px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${parseFloat(r.horas_reales||0).toFixed(1)}h</div>
+          <div style="font-size:13px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${Math.round((parseFloat(r.horas_reales)||0)*100)/100}h</div>
         </div>
       </div>`).join('');
 
@@ -754,7 +766,7 @@ function itemDiario(g) {
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${ing.total.toFixed(1)}h</div>
+          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${Math.round(ing.total*100)/100}h</div>
           <div style="font-size:10px;color:var(--tinta-suave);">hoy</div>
         </div>
       </div>
@@ -784,7 +796,7 @@ function itemMensual(g) {
           <span style="font-size:11px;color:var(--tinta-suave);">↳ ${f.fase}</span>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-size:10px;color:var(--tinta-suave);">${f.registros} reg.</span>
-            <span style="font-size:12px;font-family:var(--fuente-titulo);color:var(--azul);">${f.horas.toFixed(1)}h</span>
+            <span style="font-size:12px;font-family:var(--fuente-titulo);color:var(--azul);">${Math.round(f.horas*100)/100}h</span>
           </div>
         </div>`).join('');
       return `<div style="background:var(--acero);border-radius:8px;padding:8px 10px;margin-bottom:6px;">
@@ -793,7 +805,7 @@ function itemMensual(g) {
             <span style="font-size:12px;font-weight:500;color:var(--tinta);">${pNombre}</span>
             ${p.tipo_proyecto ? `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(58,100,145,.15);color:var(--azul-medio);">${tipoProy[p.tipo_proyecto]||p.tipo_proyecto}</span>` : `<span style="font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(0,39,77,.1);color:var(--azul);">${tipoLabels[p.tipo]||p.tipo}</span>`}
           </div>
-          <span style="font-size:13px;font-family:var(--fuente-titulo);font-weight:600;color:var(--azul);">${p.total.toFixed(1)}h</span>
+          <span style="font-size:13px;font-family:var(--fuente-titulo);font-weight:600;color:var(--azul);">${Math.round(p.total*100)/100}h</span>
         </div>
         ${fasesHtml}
       </div>`;
@@ -809,7 +821,7 @@ function itemMensual(g) {
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${ing.total.toFixed(1)}h</div>
+          <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${Math.round(ing.total*100)/100}h</div>
           <div style="font-size:10px;color:var(--tinta-suave);">en el periodo</div>
         </div>
       </div>
@@ -889,8 +901,8 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
       const hIng = parseFloat(f.horas_ingeniero||0);
       const hEst = parseFloat(f.horas_estimadas||0);
       const ingEnProy = parseInt(f.ingenieros_en_proyecto)||1;
-      const hCorresponde = hEst > 0 ? Math.round(hEst/ingEnProy*10)/10 : 0;
-      const pct = hCorresponde > 0 ? Math.min(Math.round(hIng/hCorresponde*100), 150) : 0;
+      const hCorresponde = hEst > 0 ? Math.round(hEst/ingEnProy*100)/100 : 0;
+      const pct = hCorresponde > 0 ? Math.round(hIng/hCorresponde*1000)/10 : 0;   // real; la barra se limita a 100 abajo
       const color = pct > 100 ? '#7F0000' : pct === 100 ? '#1B7F4B' : pct >= 75 ? '#B35C00' : '#00274D';
       return `<div style="display:grid;grid-template-columns:140px 1fr 60px 50px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--acero);">
         <div style="font-size:12px;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.orden}. ${f.fase}</div>
@@ -914,7 +926,7 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:16px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${totalProy.toFixed(1)}h</div>
+          <div style="font-size:16px;font-weight:600;font-family:var(--fuente-titulo);color:var(--azul);">${Math.round(totalProy*100)/100}h</div>
           <div style="font-size:10px;color:var(--tinta-suave);">mis horas</div>
         </div>
       </div>

@@ -303,7 +303,8 @@ function calcularFechasFases(fases, fechaInicioProyecto, ingenieros) {
     const durDias = Math.max(1, diaFin - diaInicio);
 
     horasOffset += horasEst > 0 ? horasEst : capacidadDia;
-    const pct = horasEst > 0 ? Math.min(Math.round(horasReal/horasEst*100),100) : 0;
+    // % real de avance con 1 decimal (puede pasar de 100 si la fase se pasó). Solo el ANCHO de las barras se limita a 100.
+    const pct = horasEst > 0 ? Math.round(horasReal/horasEst*1000)/10 : 0;
     return {...f, _inicio: inicio, _fin: fin, _durDias: durDias, _pct: pct};
   });
 }
@@ -410,13 +411,13 @@ function renderGantt(conservar) {
   // Stats
   const totalHorasEst  = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_estimadas)||0),0),0);
   const totalHorasReal = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_reales)||0),0),0);
-  const avanceGlobal   = totalHorasEst>0 ? Math.round(totalHorasReal/totalHorasEst*100) : 0;
+  const avanceGlobal   = totalHorasEst>0 ? Math.round(totalHorasReal/totalHorasEst*1000)/10 : 0;
 
   document.getElementById('stats-mini').innerHTML = `
     <div class="stat-mini-item">Proyectos: <strong>${proyConFechas.length}</strong></div>
     <div class="stat-mini-item">Fases totales: <strong>${proyConFechas.reduce((s,d)=>s+d.fases.length,0)}</strong></div>
-    <div class="stat-mini-item">Horas estimadas: <strong>${totalHorasEst.toFixed(0)}h</strong></div>
-    <div class="stat-mini-item">Horas ejecutadas: <strong>${totalHorasReal.toFixed(1)}h</strong></div>
+    <div class="stat-mini-item">Horas estimadas: <strong>${Math.round(totalHorasEst*100)/100}h</strong></div>
+    <div class="stat-mini-item">Horas ejecutadas: <strong>${Math.round(totalHorasReal*100)/100}h</strong></div>
     <div class="stat-mini-item">Avance global: <strong style="color:var(--azul);">${avanceGlobal}%</strong></div>
     ${currentTab==='capacidad'?'<div class="stat-mini-item" style="color:var(--azul-medio);">⚡ Ajustado por ingenieros asignados</div>':''}
   `;
@@ -528,9 +529,9 @@ function dibujarGantt(proyConFechas) {
       const wP  = toW(primerFase._inicio, ultimaFase._fin);
       const horasEstTotal  = fases.reduce((s,f)=>s+(parseFloat(f.horas_estimadas)||0),0);
       const horasRealTotal = fases.reduce((s,f)=>s+(parseFloat(f.horas_reales)||0),0);
-      const pctP = horasEstTotal>0 ? Math.min(Math.round(horasRealTotal/horasEstTotal*100),100) : 0;
+      const pctP = horasEstTotal>0 ? Math.round(horasRealTotal/horasEstTotal*1000)/10 : 0;
       const wRealP = horasEstTotal>0 ? Math.min(wP*(horasRealTotal/horasEstTotal), wP) : 0;
-      const barColorP = pctP>=100?'#1B7F4B':pctP>=75?'#B35C00':color;
+      const barColorP = pctP>100?'#7F0000':pctP>=100?'#1B7F4B':pctP>=75?'#B35C00':color;
 
       html += `<tr>
         <td class="gantt-td-proj-info" style="height:44px;">
@@ -586,7 +587,7 @@ function dibujarGantt(proyConFechas) {
         const w  = toW(f._inicio, f._fin);
         const wReal = horasEst>0 ? Math.min(w*(horasReal/horasEst), w) : 0;
         const pct = f._pct;
-        const barColor = pct>=100?'#1B7F4B':pct>=75?'#B35C00':color;
+        const barColor = pct>100?'#7F0000':pct>=100?'#1B7F4B':pct>=75?'#B35C00':color;
 
         // Detectar atrasos
         const noIniciada = horasReal === 0 && f._inicio < today;
@@ -625,9 +626,9 @@ function showTooltip(e, nombre, inicio, fin, horas, pct) {
   document.getElementById('tt-fin').textContent = fin;
   document.getElementById('tt-horas').textContent = horas>0?horas+'h':'Sin estimar';
   document.getElementById('tt-avance').textContent = pct+'%';
-  document.getElementById('tt-bar').style.width = pct+'%';
-  const p2 = parseInt(pct);
-  document.getElementById('tt-bar').style.background = p2>=100?'#1B7F4B':p2>=75?'#B35C00':'#3A6491';
+  document.getElementById('tt-bar').style.width = Math.min(parseFloat(pct)||0, 100)+'%';
+  const p2 = parseFloat(pct)||0;
+  document.getElementById('tt-bar').style.background = p2>100?'#7F0000':p2>=100?'#1B7F4B':p2>=75?'#B35C00':'#3A6491';
   tt.style.display = 'block';
   moveTooltip(e);
 }
@@ -646,17 +647,17 @@ function openModal(proyectoId) {
   const TIPO_LABELS2 = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo de Producto',licitacion:'Licitación',edicion_planos:'Edición de Planos',otros:'Otros'};
   const horasEst  = fases.reduce((s,f)=>s+(parseFloat(f.horas_estimadas)||0),0);
   const horasReal = fases.reduce((s,f)=>s+(parseFloat(f.horas_reales)||0),0);
-  const avance    = horasEst>0 ? (horasReal/horasEst*100).toFixed(1) : 0;
+  const avance    = horasEst>0 ? Math.round(horasReal/horasEst*1000)/10 : 0;
   document.getElementById('modal-title').textContent = p.nombre;
   document.getElementById('modal-sub').textContent = `Proyecto ${TIPO_LABELS2[p.tipo_proyecto]||p.tipo_proyecto||''} · ${p.complejidad||''} · ${p.ingenieros_asignados||'Sin ingenieros'}`;
   document.getElementById('modal-proyectado').textContent = horasEst+'h';
-  document.getElementById('modal-real').textContent = horasReal.toFixed(1)+'h';
+  document.getElementById('modal-real').textContent = (Math.round(horasReal*100)/100)+'h';
   document.getElementById('modal-avance').textContent = avance+'%';
   const fasesHTML = fases.map(f => {
     const est  = parseFloat(f.horas_estimadas)||0;
     const real = parseFloat(f.horas_reales)||0;
-    const pct  = est>0 ? Math.min(real/est*100, 100) : 0;
-    const pctDisplay = est>0 ? (real/est*100).toFixed(1) : 0;
+    const pctDisplay = est>0 ? Math.round(real/est*1000)/10 : 0;
+    const pct  = Math.min(pctDisplay, 100); // ancho de la barra
     const sobreEstimado = real > est && est > 0;
     const estado = real >= est && est > 0 ? 'completada' : real > 0 ? 'en_curso' : 'pendiente';
     const estadoLabel = {completada:'completada', en_curso:'en curso', pendiente:'pendiente'}[estado];
@@ -666,8 +667,8 @@ function openModal(proyectoId) {
         <div class="modal-fase-name"><span class="modal-fase-num">${f.orden||''}</span>${f.nombre}</div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="modal-fase-badge ${estado}">${estadoLabel}</span>
-          ${sobreEstimado?`<span class="modal-fase-alerta" style="color:var(--rojo);">+${(real-est).toFixed(1)}h sobre estimado</span>`:''}
-          ${estado==='en_curso'&&est>0?`<span class="modal-fase-alerta" style="color:var(--tinta-suave);">${(est-real).toFixed(1)}h por ejecutar</span>`:''}
+          ${sobreEstimado?`<span class="modal-fase-alerta" style="color:var(--rojo);">+${Math.round((real-est)*100)/100}h sobre estimado</span>`:''}
+          ${estado==='en_curso'&&est>0?`<span class="modal-fase-alerta" style="color:var(--tinta-suave);">${Math.round((est-real)*100)/100}h por ejecutar</span>`:''}
         </div>
       </div>
       <div class="modal-fase-bar-bg"><div class="modal-fase-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>

@@ -127,7 +127,10 @@ async function loadIngenieros() {
     state.ingenieros = IC.lista(data).filter(i => i.activo == 1);
     ingFiltrar(true);
     document.getElementById('ing-stat-total').textContent = state.ingenieros.length;
-    const h = Math.round(state.ingenieros.reduce((s,i)=>s+(parseFloat(i.horas_contrato)||8.75)*22,0));
+    // Días hábiles (lunes a viernes) del mes actual, igual que la capacidad del Dashboard
+    const hoy = new Date(); let dh = 0;
+    for (let d = new Date(hoy.getFullYear(), hoy.getMonth(), 1); d.getMonth() === hoy.getMonth(); d.setDate(d.getDate()+1)) if (d.getDay() % 6 !== 0) dh++;
+    const h = Math.round(state.ingenieros.reduce((s,i)=>s+(parseFloat(i.horas_contrato)||8.75)*dh,0)*100)/100;
     document.getElementById('ing-stat-horas').textContent = h+'h';
     const p = state.ingenieros.length ? state.ingenieros.reduce((s,i)=>s+(parseFloat(i.costo_hora)||0),0)/state.ingenieros.length : 0;
     document.getElementById('ing-stat-costo').textContent = fCOP(Math.round(p));

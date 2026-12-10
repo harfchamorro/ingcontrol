@@ -142,18 +142,13 @@
   <div class="page-title">Gestión de proyectos</div>
   <div class="page-sub">Control de proyectos y asignación de ingenieros</div>
 
-  <div class="stats">
-    <div class="stat-card"><div class="stat-label">Total proyectos</div><div class="stat-value green" id="stat-total">—</div></div>
-    <div class="stat-card"><div class="stat-label">En curso</div><div class="stat-value purple" id="stat-curso">—</div></div>
-    <div class="stat-card"><div class="stat-label">En cotización</div><div class="stat-value yellow" id="stat-cot">—</div></div>
-    <div class="stat-card"><div class="stat-label">Completados</div><div class="stat-value green" id="stat-comp">—</div></div>
-  </div>
+  <div class="franja-estados" id="franja-estados" aria-label="Proyectos por estado"></div>
 
   <div class="toolbar">
     <div class="toolbar-left">
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input type="text" id="buscar" placeholder="Buscar proyecto..." oninput="filtrar()">
+        <input type="search" id="buscar" placeholder="Buscar por nombre, cliente o ingeniero…" aria-label="Buscar proyecto">
       </div>
       <select class="filter" id="filtro-estado" onchange="filtrar()">
         <option value="">Todos los estados</option>
@@ -161,6 +156,7 @@
         <option value="en_curso">En curso</option>
         <option value="pausado">Pausado</option>
         <option value="completado">Completado</option>
+        <option value="cancelado">Cancelado</option>
       </select>
       <select class="filter" id="filtro-dept" onchange="filtrar()">
         <option value="">Todos los departamentos</option>
@@ -183,6 +179,7 @@
   <div class="cards-grid" id="cards-grid">
     <div class="loading"><span class="spinner"></span>Cargando proyectos...</div>
   </div>
+  <nav class="paginador" id="paginador-proyectos" aria-label="Paginación de proyectos" hidden></nav>
 </div>
 
 <!-- MODAL PROYECTO -->
@@ -416,18 +413,31 @@ async function cargar() {
     proyectos = Array.isArray(dataP) ? dataP : (dataP.data ? [].concat(dataP.data) : []);
     ingenieros = Array.isArray(dataI) ? dataI : (dataI.data ? [].concat(dataI.data) : []);
     await cargarTipos();
-    renderCards(proyectos);
     actualizarStats();
+    filtrar(true);
   } catch(e) {
     document.getElementById('cards-grid').innerHTML = '<div class="empty">Error al conectar. Verifica que N8N esté activo.</div>';
   }
 }
 
+const ESTADOS = [
+  ['en_curso','En curso'], ['cotizacion','Cotización'], ['pausado','Pausados'], ['completado','Completados'], ['cancelado','Cancelados']
+];
 function actualizarStats() {
-  document.getElementById('stat-total').textContent = proyectos.length;
-  document.getElementById('stat-curso').textContent = proyectos.filter(p=>p.estado==='en_curso').length;
-  document.getElementById('stat-cot').textContent = proyectos.filter(p=>p.estado==='cotizacion').length;
-  document.getElementById('stat-comp').textContent = proyectos.filter(p=>p.estado==='completado').length;
+  // Conteos sobre TODOS los proyectos (no sobre la página visible). Total = vigentes, sin cancelados.
+  const cuenta = e => proyectos.filter(p => p.estado === e).length;
+  const vigentes = proyectos.filter(p => p.estado !== 'cancelado').length;
+  const actual = document.getElementById('filtro-estado').value;
+  const caja = (clase, valor, nombre, num, nota) =>
+    `<button type="button" class="estado-caja e-${clase}" aria-pressed="${actual===valor}" onclick="filtrarEstado('${valor}')">
+       <div class="e-nombre">${nombre}</div><div class="e-num">${num}</div>${nota?`<div class="e-nota">${nota}</div>`:''}</button>`;
+  document.getElementById('franja-estados').innerHTML =
+    caja('total', '', 'Total', vigentes, 'sin cancelados') +
+    ESTADOS.map(([v,n]) => caja(v, v, n, cuenta(v), v==='cancelado'?'no suman al total':'')).join('');
+}
+function filtrarEstado(v) {
+  document.getElementById('filtro-estado').value = v;
+  filtrar();
 }
 
 let avanceProy = {};
@@ -452,9 +462,18 @@ function bloqueHoras(p) {
     </div>`;
 }
 
+const pagProyectos = new IC.Paginador({
+  controles: 'paginador-proyectos', ancla: 'cards-grid', porPagina: 6, nombre: 'proyectos',
+  dibujar: pagina => renderCards(pagina)
+});
+
 function renderCards(lista) {
   const grid = document.getElementById('cards-grid');
-  if(!lista.length) { grid.innerHTML='<div class="empty">No hay proyectos. Crea el primero.</div>'; return; }
+  if(!lista.length) {
+    const texto = document.getElementById('buscar').value.trim();
+    grid.innerHTML = proyectos.length ? IC.sinResultados(texto, 'buscar', filtrar) : '<div class="empty">No hay proyectos. Crea el primero.</div>';
+    return;
+  }
   grid.innerHTML = lista.map(p => `
     <div class="project-card">
       <div class="card-header">
@@ -501,20 +520,31 @@ function renderCards(lista) {
   `).join('');
 }
 
-function filtrar() {
-  const q = document.getElementById('buscar').value.toLowerCase();
+const TIPO_TXT = {externo:'Proyecto Externo',interno:'Proyecto Interno',desarrollo_producto:'Desarrollo de Producto',licitacion:'Licitación',edicion_planos:'Edición de Planos',otros:'Otros'};
+const DEPT_TXT = {comercial:'Comercial',ingenieria:'Ingeniería',fabricacion:'Fabricación',interno:'Interno'};
+const EST_TXT = {cotizacion:'Cotización',en_curso:'En curso',pausado:'Pausado',completado:'Completado',cancelado:'Cancelado'};
+const CAMPOS_BUSQUEDA = ['nombre','cliente_nombre','descripcion','ingenieros_asignados','complejidad',
+  p => TIPO_TXT[p.tipo_proyecto]||p.tipo_proyecto, p => DEPT_TXT[p.departamento_solicitante], p => EST_TXT[p.estado]];
+
+// conservar = true después de crear/editar/cancelar, para quedarse en la misma página
+function filtrar(conservar) {
+  const q = document.getElementById('buscar').value.trim();
   const estado = document.getElementById('filtro-estado').value;
   const dept = document.getElementById('filtro-dept').value;
   const tipo = document.getElementById('filtro-tipo').value;
   const filtrados = proyectos.filter(p => {
-    const matchQ = (p.nombre+' '+(p.cliente_nombre||'')+(p.descripcion||'')).toLowerCase().includes(q);
-    const matchE = !estado || p.estado === estado;
+    const matchE = estado ? p.estado === estado : p.estado !== 'cancelado'; // los cancelados solo se ven si se eligen
     const matchD = !dept || p.departamento_solicitante === dept;
     const matchT = !tipo || p.tipo_proyecto === tipo;
-    return matchQ && matchE && matchD && matchT;
+    return matchE && matchD && matchT && IC.coincide(p, q, CAMPOS_BUSQUEDA);
   });
-  renderCards(filtrados);
+  pagProyectos.textoBuscado = q;
+  pagProyectos.actualizar(filtrados, conservar === true);
+  actualizarStats();
 }
+IC.buscador('buscar', filtrar);
+// Si llega desde el Dashboard con ?estado=..., arranca filtrado por ese estado
+(function(){ const e = new URLSearchParams(location.search).get('estado'); if (e) document.getElementById('filtro-estado').value = e; })();
 
 // Mostrar preview de fases al seleccionar tipo
 function onTipoChange() {

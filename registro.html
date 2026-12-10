@@ -208,7 +208,7 @@
       <div class="toolbar">
         <div class="search-wrap">
           <span class="search-icon">⌕</span>
-          <input type="text" id="buscar" placeholder="Buscar..." oninput="filtrar()">
+          <input type="search" id="buscar" placeholder="Buscar por ingeniero, proyecto, fase o fecha…" aria-label="Buscar registro">
         </div>
         <select class="filter" id="filtro-ing" onchange="filtrar()">
           <option value="">Todos los ingenieros</option>
@@ -241,6 +241,7 @@
           </tbody>
         </table>
       </div>
+      <nav class="paginador" id="paginador-registros" aria-label="Paginación de registros" hidden></nav>
     </div>
   </div>
 </div>
@@ -284,7 +285,7 @@ async function cargarInicial() {
     filtroIng.innerHTML = '<option value="">Todos los ingenieros</option>' +
       ingenieros.map(i=>`<option value="${i.id}">${i.nombre} ${i.apellido}</option>`).join('');
 
-    renderTabla(registros);
+    filtrar(true);
     actualizarStats();
   } catch(e) {
     document.getElementById('tabla-body').innerHTML = '<tr><td colspan="6" class="empty">Error al conectar.</td></tr>';
@@ -461,11 +462,21 @@ function actualizarStats() {
   document.getElementById('stat-mes').textContent = regMes;
 }
 
+const pagRegistros = new IC.Paginador({
+  controles: 'paginador-registros', ancla: 'tabla-body', porPagina: 10, nombre: 'registros',
+  dibujar: pagina => renderTabla(pagina)
+});
+function fechaCO(f){ if(!f) return '—'; const [a,m,d] = String(f).split('T')[0].split('-'); return `${d}/${m}/${a}`; }
+
 function renderTabla(lista) {
   const tbody = document.getElementById('tabla-body');
-  if(!lista.length) { tbody.innerHTML='<tr><td colspan="8" class="empty">No hay registros aún.</td></tr>'; return; }
+  if(!lista.length) {
+    const texto = document.getElementById('buscar').value.trim();
+    tbody.innerHTML = registros.length ? IC.sinResultados(texto, 'buscar', filtrar, 8) : '<tr><td colspan="8" class="empty">No hay registros aún.</td></tr>';
+    return;
+  }
   tbody.innerHTML = lista.map(r => `<tr>
-    <td class="mono">${r.fecha?.split('T')[0]||'—'}</td>
+    <td class="mono">${fechaCO(r.fecha)}</td>
     <td style="font-weight:500;">${r.ingeniero_nombre||'—'}</td>
     <td><span class="badge badge-${r.tipo}">${TIPO_LABELS[r.tipo]||r.tipo}</span></td>
     <td>
@@ -479,18 +490,17 @@ function renderTabla(lista) {
   </tr>`).join('');
 }
 
-function filtrar() {
-  const q = document.getElementById('buscar').value.toLowerCase();
+const CAMPOS_REG = ['ingeniero_nombre','proyecto_nombre','fase_nombre','descripcion','tarea_nombre','fecha',
+  r => TIPO_LABELS[r.tipo]||r.tipo, r => TIPO_PROYECTO_LABELS[r.tipo_proyecto]||r.tipo_proyecto];
+function filtrar(conservar) {
+  const q = document.getElementById('buscar').value.trim();
   const ing = document.getElementById('filtro-ing').value;
   const tipo = document.getElementById('filtro-tipo').value;
-  const filtrados = registros.filter(r => {
-    const matchQ = ((r.ingeniero_nombre||'')+(r.proyecto_nombre||'')+(r.descripcion||'')+(r.fase_nombre||'')+(r.tarea_nombre||'')).toLowerCase().includes(q);
-    const matchI = !ing || r.ingeniero_id == ing;
-    const matchT = !tipo || r.tipo === tipo;
-    return matchQ && matchI && matchT;
-  });
-  renderTabla(filtrados);
+  const filtrados = registros.filter(r => (!ing || r.ingeniero_id == ing) && (!tipo || r.tipo === tipo) && IC.coincide(r, q, CAMPOS_REG));
+  pagRegistros.textoBuscado = q;
+  pagRegistros.actualizar(filtrados, conservar === true);
 }
+IC.buscador('buscar', filtrar);
 
 async function eliminar(id) {
   if(!confirm('¿Eliminar este registro?')) return;

@@ -114,7 +114,7 @@
     <div class="toolbar-left">
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input type="text" id="buscar" placeholder="Buscar actividad..." oninput="filtrar()">
+        <input type="search" id="buscar" placeholder="Buscar por nombre, descripción o proyecto…" aria-label="Buscar actividad">
       </div>
       <select class="filter" id="filtro-tipo" onchange="filtrar()">
         <option value="">Todas</option>
@@ -147,6 +147,7 @@
       </tbody>
     </table>
   </div>
+  <nav class="paginador" id="paginador-actividades" aria-label="Paginación de actividades" hidden></nav>
 </div>
 
 <!-- MODAL -->
@@ -241,8 +242,8 @@ async function cargar() {
     select.innerHTML = '<option value="">Seleccionar proyecto...</option>' +
       proyectos.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');
     
-    renderTabla(actividades);
     actualizarStats();
+    filtrar(true);
   } catch(e) {
     document.getElementById('tabla-body').innerHTML = '<tr><td colspan="6" class="empty">Error al conectar. Verifica que N8N esté activo.</td></tr>';
   }
@@ -254,9 +255,18 @@ function actualizarStats() {
   document.getElementById('stat-especificas').textContent = actividades.filter(a=>a.proyecto_id).length;
 }
 
+const pagActividades = new IC.Paginador({
+  controles: 'paginador-actividades', ancla: 'tabla-body', porPagina: 10, nombre: 'actividades',
+  dibujar: pagina => renderTabla(pagina)
+});
+
 function renderTabla(lista) {
   const tbody = document.getElementById('tabla-body');
-  if(!lista.length) { tbody.innerHTML='<tr><td colspan="6" class="empty">No hay actividades. Crea la primera.</td></tr>'; return; }
+  if(!lista.length) {
+    const texto = document.getElementById('buscar').value.trim();
+    tbody.innerHTML = actividades.length ? IC.sinResultados(texto, 'buscar', filtrar, 6) : '<tr><td colspan="6" class="empty">No hay actividades. Crea la primera.</td></tr>';
+    return;
+  }
   tbody.innerHTML = lista.map(a => `
     <tr>
       <td>
@@ -283,18 +293,19 @@ function renderTabla(lista) {
   `).join('');
 }
 
-function filtrar() {
-  const q = document.getElementById('buscar').value.toLowerCase();
+function filtrar(conservar) {
+  const q = document.getElementById('buscar').value.trim();
   const tipo = document.getElementById('filtro-tipo').value;
   const comp = document.getElementById('filtro-comp').value;
   const filtradas = actividades.filter(a => {
-    const matchQ = (a.nombre+(a.descripcion||'')).toLowerCase().includes(q);
     const matchT = !tipo || (tipo==='generica' ? !a.proyecto_id : !!a.proyecto_id);
     const matchC = !comp || a.complejidad === comp;
-    return matchQ && matchT && matchC;
+    return matchT && matchC && IC.coincide(a, q, ['nombre','descripcion','proyecto_nombre','complejidad']);
   });
-  renderTabla(filtradas);
+  pagActividades.textoBuscado = q;
+  pagActividades.actualizar(filtradas, conservar === true);
 }
+IC.buscador('buscar', filtrar);
 
 function toggleProyecto() {
   const tipo = document.getElementById('f-tipo').value;

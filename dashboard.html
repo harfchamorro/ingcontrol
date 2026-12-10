@@ -132,8 +132,8 @@
   .carga-datos b{color:var(--tinta);font-weight:600;}
   section[hidden]{display:none;}
   @media (max-width:760px){.filtro-periodo .btn{margin-left:0;width:100%;}.stats-periodo{grid-template-columns:1fr !important;}}
-  #panel-actual .stats-row{grid-template-columns:repeat(5,1fr);}
-  @media (max-width:760px){#panel-actual .stats-row{grid-template-columns:repeat(2,1fr);}}
+  #panel-actual .stats-row{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:760px){#panel-actual .stats-row{grid-template-columns:1fr;}}
   .fila-mala{box-shadow:inset 3px 0 0 var(--rojo);background:var(--rojo-pal) !important;}
 </style>
 <link rel="stylesheet" href="assets/estilos.css">
@@ -162,10 +162,10 @@
   <section id="panel-actual">
     <div class="aviso-info">Acumulado hasta hoy. Solo cuenta proyectos abiertos (en curso, cotización o pausados) y los ingenieros asignados a cada uno.</div>
 
+    <div class="franja-estados" id="franja-estados" aria-label="Proyectos por estado"></div>
+
     <div class="stats-row">
       <div class="stat-card"><div class="stat-label">Ingenieros activos</div><div class="stat-value" id="s-ingenieros">—</div></div>
-      <div class="stat-card"><div class="stat-label">Proyectos en curso</div><div class="stat-value purple" id="s-proyectos">—</div></div>
-      <div class="stat-card"><div class="stat-label">En cotización</div><div class="stat-value yellow" id="s-cotizacion">—</div></div>
       <div class="stat-card">
         <div class="stat-label">Horas esta semana</div>
         <div class="stat-value purple" id="s-horas-semana">—</div>
@@ -387,8 +387,6 @@ async function cargarResumen() {
   const d = data[0];
   // Estado actual
   document.getElementById('s-ingenieros').textContent = d.total_ingenieros||0;
-  document.getElementById('s-proyectos').textContent = d.proyectos_activos||0;
-  document.getElementById('s-cotizacion').textContent = d.proyectos_cotizacion||0;
   document.getElementById('s-horas-semana').textContent = (parseFloat(d.horas_semana_actual)||0)+'h';
   document.getElementById('s-horas-semana-proy').textContent = (parseFloat(d.horas_semana_proyectadas)||0)+'h';
   document.getElementById('s-hoy').textContent = d.registros_hoy||0;
@@ -925,8 +923,22 @@ document.addEventListener('click', e => {
   if(e.target === document.getElementById('modal-ing')) cerrarDetalleIng();
 });
 
+async function cargarEstados() {
+  // Mismos conteos que la página Proyectos. Clic en un estado abre Proyectos filtrado.
+  let lista = [];
+  try { lista = IC.lista(await IC.post('proyectos', {accion:'listar'})); } catch(e) {}
+  const n = e => lista.filter(p => p.estado === e).length;
+  const caja = (clase, valor, nombre, num, nota) =>
+    `<a class="estado-caja e-${clase}" style="text-decoration:none;" href="proyectos.html${valor?'?estado='+valor:''}">
+       <div class="e-nombre">${nombre}</div><div class="e-num">${num}</div>${nota?`<div class="e-nota">${nota}</div>`:''}</a>`;
+  document.getElementById('franja-estados').innerHTML =
+    caja('total','', 'Total proyectos', lista.filter(p=>p.estado!=='cancelado').length, 'sin cancelados') +
+    [['en_curso','En curso'],['cotizacion','Cotización'],['pausado','Pausados'],['completado','Completados'],['cancelado','Cancelados']]
+      .map(([v,t]) => caja(v, v, t, n(v), v==='cancelado'?'no suman al total':'')).join('');
+}
+
 async function cargarActual() {
-  await Promise.all([cargarResumen(), cargarCargaIngenieros(), cargarProyectadoVsReal(), cargarInformeDiario()]);
+  await Promise.all([cargarEstados(), cargarResumen(), cargarCargaIngenieros(), cargarProyectadoVsReal(), cargarInformeDiario()]);
 }
 async function cargarPeriodo() {
   if (modoFiltro === 'rango') {

@@ -59,7 +59,7 @@
   </div>
 
   <div class="toolbar">
-    <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" id="ing-buscar" placeholder="Buscar ingeniero..." oninput="ingFiltrar()" aria-label="Buscar ingeniero"></div>
+    <div class="search-wrap"><span class="search-icon">⌕</span><input type="search" id="ing-buscar" placeholder="Buscar por nombre, cargo o email…" aria-label="Buscar ingeniero"></div>
   </div>
 
   <div class="table-wrap">
@@ -68,6 +68,7 @@
       <tbody id="ing-tabla"><tr><td colspan="6" class="loading-text"><span class="spinner"></span>Cargando...</td></tr></tbody>
     </table>
   </div>
+  <nav class="paginador" id="paginador-ing" aria-label="Paginación de ingenieros" hidden></nav>
 </div>
 
 <div class="modal-overlay" id="modal-ing">
@@ -124,7 +125,7 @@ async function loadIngenieros() {
   try {
     const data = await api('listar');
     state.ingenieros = IC.lista(data).filter(i => i.activo == 1);
-    ingRenderTabla(state.ingenieros);
+    ingFiltrar(true);
     document.getElementById('ing-stat-total').textContent = state.ingenieros.length;
     const h = Math.round(state.ingenieros.reduce((s,i)=>s+(parseFloat(i.horas_contrato)||8.75)*22,0));
     document.getElementById('ing-stat-horas').textContent = h+'h';
@@ -135,9 +136,18 @@ async function loadIngenieros() {
   }
 }
 
+const pagIng = new IC.Paginador({
+  controles: 'paginador-ing', ancla: 'ing-tabla', porPagina: 10, nombre: 'ingenieros',
+  dibujar: pagina => ingRenderTabla(pagina)
+});
+
 function ingRenderTabla(lista) {
   const tb = document.getElementById('ing-tabla');
-  if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">No hay ingenieros</td></tr>'; return; }
+  if (!lista.length) {
+    const texto = document.getElementById('ing-buscar').value.trim();
+    tb.innerHTML = state.ingenieros.length ? IC.sinResultados(texto, 'ing-buscar', ingFiltrar, 6) : '<tr><td colspan="6" class="empty">No hay ingenieros</td></tr>';
+    return;
+  }
   tb.innerHTML = lista.map(ing => `
     <tr>
       <td><div class="name-cell"><div class="avatar">${esc((ing.nombre||'')[0]||'')}${esc((ing.apellido||'')[0]||'')}</div>
@@ -150,10 +160,12 @@ function ingRenderTabla(lista) {
     </tr>`).join('');
 }
 
-function ingFiltrar(){
-  const q = document.getElementById('ing-buscar').value.toLowerCase();
-  ingRenderTabla(state.ingenieros.filter(i => ((i.nombre||'')+' '+(i.apellido||'')+' '+(i.cargo||'')+' '+(i.email||'')).toLowerCase().includes(q)));
+function ingFiltrar(conservar){
+  const q = document.getElementById('ing-buscar').value.trim();
+  pagIng.textoBuscado = q;
+  pagIng.actualizar(state.ingenieros.filter(i => IC.coincide(i, q, ['nombre','apellido','cargo','email'])), conservar === true);
 }
+IC.buscador('ing-buscar', ingFiltrar);
 
 function ingAbrirModal(id=null){
   state.ingEditId = id;

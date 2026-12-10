@@ -83,6 +83,7 @@
       var info = s.textoBuscado
         ? '<b>' + n + '</b> resultado' + (n === 1 ? '' : 's') + ' para «' + esc(s.textoBuscado) + '»' + (n > s.porPagina ? ' · mostrando ' + desde + '–' + hasta : '')
         : 'Mostrando <b>' + desde + '–' + hasta + '</b> de <b>' + n + '</b> ' + (cfg.nombre || 'registros');
+      if (n === 0 && !s.textoBuscado) { nav.innerHTML = ''; nav.hidden = true; return; }
       if (n <= s.porPagina && !cfg.opciones) { nav.innerHTML = '<div class="pag-info">' + info + '</div>'; return; }
       var b = function (txt, dest, dis, extra) { return '<button type="button" class="pag-btn ' + (extra || '') + '" data-ir="' + dest + '"' + (dis ? ' disabled' : '') + '>' + txt + '</button>'; };
       var nums = visibles(p, tp).map(function (x) {
@@ -113,12 +114,12 @@
   IC.sinResultados = function (texto, idCampo, alLimpiar, colspan) {
     var esc = String(texto).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
     var html = texto
-      ? 'No hay resultados para «' + esc + '».<br><button type="button" class="btn btn-ghost btn-sm" data-limpiar>Limpiar búsqueda</button>'
+      ? 'No hay resultados para «' + esc + '».<br><button type="button" class="btn btn-ghost btn-sm" data-limpiar="' + idCampo + '">Limpiar búsqueda</button>'
       : 'No hay registros con estos filtros.';
     html = '<div class="sin-resultados">' + html + '</div>';
     if (colspan) html = '<tr><td colspan="' + colspan + '">' + html + '</td></tr>';
     setTimeout(function () {
-      var b = document.querySelector('[data-limpiar]');
+      var b = document.querySelector('[data-limpiar="' + idCampo + '"]');
       if (b) b.onclick = function () { var c = document.getElementById(idCampo); if (c) c.value = ''; alLimpiar(); };
     });
     return html;

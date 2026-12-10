@@ -144,6 +144,7 @@
       <div class="page-sub">Vista de fases y tiempos estimados por proyecto</div>
     </div>
     <div class="filters">
+      <div class="buscador"><input type="search" id="buscar" placeholder="Buscar proyecto, cliente o ingeniero…" aria-label="Buscar proyecto"></div>
       <select class="filter" id="filtro-estado" onchange="renderGantt()">
         <option value="todos">Todos los estados</option>
       </select>
@@ -187,6 +188,7 @@
     <div id="stats-mini" class="stats-mini"></div>
     <div id="gantt-container"><div class="loading-text"><span class="spinner"></span>Cargando datos...</div></div>
   </div>
+  <nav class="paginador" id="paginador-gantt" aria-label="Paginación del cronograma" hidden></nav>
 </div>
 
 <!-- Modal detalle proyecto -->
@@ -360,7 +362,17 @@ async function recargar() {
   renderGantt();
 }
 
-function renderGantt() {
+const TIPO_TXT_CRONO = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo de Producto',licitacion:'Licitación',edicion_planos:'Edición de Planos',otros:'Otros'};
+// "Por proyectos" muestra cada proyecto con sus fases (filas altas): 5 por página.
+// "Consolidado" muestra una fila por proyecto: 10 por página.
+const pagGantt = new IC.Paginador({
+  controles: 'paginador-gantt', ancla: 'gantt-container', porPagina: 5, nombre: 'proyectos',
+  dibujar: pagina => dibujarGantt(pagina)
+});
+IC.buscador('buscar', () => renderGantt());
+
+function renderGantt(conservar) {
+  const q = document.getElementById('buscar').value.trim();
   const estado = document.getElementById('filtro-estado').value;
   const tipo   = document.getElementById('filtro-tipo').value;
   const area   = document.getElementById('filtro-area').value;
@@ -371,12 +383,18 @@ function renderGantt() {
     if(estado!=='todos' && d.proyecto.estado!==estado) return false;
     if(tipo!=='todos'   && d.proyecto.tipo_proyecto!==tipo) return false;
     if(area!=='todos'   && d.proyecto.departamento_solicitante!==area) return false;
-    return true;
+    return IC.coincide(d.proyecto, q, ['nombre','cliente_nombre','ingenieros_asignados', p => TIPO_TXT_CRONO[p.tipo_proyecto]]);
   });
 
+  pagGantt.porPagina = vista === 'consolidado' ? 10 : 5;
+  pagGantt.textoBuscado = q;
+
   if(!datos.length) {
-    document.getElementById('gantt-container').innerHTML = '<div class="empty-state">No hay proyectos con los filtros seleccionados</div>';
+    document.getElementById('gantt-container').innerHTML = q
+      ? IC.sinResultados(q, 'buscar', () => renderGantt())
+      : '<div class="empty-state">No hay proyectos con los filtros seleccionados</div>';
     document.getElementById('stats-mini').innerHTML = '';
+    const nav = document.getElementById('paginador-gantt'); nav.innerHTML = ''; nav.hidden = true;
     return;
   }
 
@@ -389,6 +407,27 @@ function renderGantt() {
     return {proyecto:p, fases, fechaInicio, fechaFin};
   });
 
+  // Stats
+  const totalHorasEst  = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_estimadas)||0),0),0);
+  const totalHorasReal = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_reales)||0),0),0);
+  const avanceGlobal   = totalHorasEst>0 ? Math.round(totalHorasReal/totalHorasEst*100) : 0;
+
+  document.getElementById('stats-mini').innerHTML = `
+    <div class="stat-mini-item">Proyectos: <strong>${proyConFechas.length}</strong></div>
+    <div class="stat-mini-item">Fases totales: <strong>${proyConFechas.reduce((s,d)=>s+d.fases.length,0)}</strong></div>
+    <div class="stat-mini-item">Horas estimadas: <strong>${totalHorasEst.toFixed(0)}h</strong></div>
+    <div class="stat-mini-item">Horas ejecutadas: <strong>${totalHorasReal.toFixed(1)}h</strong></div>
+    <div class="stat-mini-item">Avance global: <strong style="color:var(--azul);">${avanceGlobal}%</strong></div>
+    ${currentTab==='capacidad'?'<div class="stat-mini-item" style="color:var(--azul-medio);">⚡ Ajustado por ingenieros asignados</div>':''}
+  `;
+
+  pagGantt.actualizar(proyConFechas, conservar === true);
+}
+
+// Dibuja solo los proyectos de la página actual. La escala de tiempo se ajusta a esos proyectos.
+function dibujarGantt(proyConFechas) {
+  const vista  = document.getElementById('filtro-vista').value;
+  const escala = document.getElementById('filtro-escala').value;
   // Hoy en Colombia
   const nowCo = new Date(new Date().toLocaleString('en-US',{timeZone:'America/Bogota'}));
   const today = new Date(nowCo.getFullYear(), nowCo.getMonth(), nowCo.getDate());
@@ -452,20 +491,6 @@ function renderGantt() {
 
   const totalWidth = cols.length ? (cols[cols.length-1].x + cols[cols.length-1].width + 40) : 800;
   const todayX = toX(today);
-
-  // Stats
-  const totalHorasEst  = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_estimadas)||0),0),0);
-  const totalHorasReal = proyConFechas.reduce((s,d)=>s+d.fases.reduce((ss,f)=>ss+(parseFloat(f.horas_reales)||0),0),0);
-  const avanceGlobal   = totalHorasEst>0 ? Math.round(totalHorasReal/totalHorasEst*100) : 0;
-
-  document.getElementById('stats-mini').innerHTML = `
-    <div class="stat-mini-item">Proyectos: <strong>${proyConFechas.length}</strong></div>
-    <div class="stat-mini-item">Fases totales: <strong>${proyConFechas.reduce((s,d)=>s+d.fases.length,0)}</strong></div>
-    <div class="stat-mini-item">Horas estimadas: <strong>${totalHorasEst.toFixed(0)}h</strong></div>
-    <div class="stat-mini-item">Horas ejecutadas: <strong>${totalHorasReal.toFixed(1)}h</strong></div>
-    <div class="stat-mini-item">Avance global: <strong style="color:var(--azul);">${avanceGlobal}%</strong></div>
-    ${currentTab==='capacidad'?'<div class="stat-mini-item" style="color:var(--azul-medio);">⚡ Ajustado por ingenieros asignados</div>':''}
-  `;
 
   const colSeps = cols.map(c=>`<div class="col-sep" style="left:${c.x}px;"></div>`).join('');
   const todayEl = `<div class="today-line" style="left:${todayX}px;"></div>`;

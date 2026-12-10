@@ -135,6 +135,10 @@
   #panel-actual .stats-row{grid-template-columns:repeat(3,1fr);}
   @media (max-width:760px){#panel-actual .stats-row{grid-template-columns:1fr;}}
   .fila-mala{box-shadow:inset 3px 0 0 var(--rojo);background:var(--rojo-pal) !important;}
+  .card-tools{margin:-6px 0 12px;display:flex;gap:.6rem;}
+  .card-tools .buscador{max-width:none;flex:1;}
+  .card .paginador{margin:12px 0 0;}
+  .card .pag-extremo{display:none;} /* en tarjetas angostas basta con Anterior, números y Siguiente */
 </style>
 <link rel="stylesheet" href="assets/estilos.css">
 <script src="assets/app.js"></script>
@@ -177,16 +181,19 @@
     <div class="grid2">
       <div class="card">
         <div class="card-title">Carga laboral por ingeniero</div>
+        <div class="card-tools"><div class="buscador"><input type="search" id="buscar-carga" placeholder="Buscar ingeniero o cargo…" aria-label="Buscar ingeniero o cargo…"></div></div>
         <div class="leyenda">
           <span><i style="background:var(--azul)"></i>Ejecutado</span>
           <span><i style="background:var(--acero);border:1px solid var(--borde)"></i>Por ejecutar</span>
           <span><i style="background:var(--rojo)"></i>Se pasó de lo proyectado</span>
         </div>
         <div id="ing-list"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+        <nav class="paginador" id="pag-carga" aria-label="Paginación de carga laboral" hidden></nav>
       </div>
 
       <div class="card">
         <div class="card-title">Avance por proyecto (proyectado vs real)</div>
+        <div class="card-tools"><div class="buscador"><input type="search" id="buscar-avance" placeholder="Buscar proyecto, tipo o complejidad…" aria-label="Buscar proyecto, tipo o complejidad…"></div></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -197,12 +204,15 @@
             </tbody>
           </table>
         </div>
+        <nav class="paginador" id="pag-avance" aria-label="Paginación de avance por proyecto" hidden></nav>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">Ejecución de hoy</div>
+      <div class="card-tools"><div class="buscador"><input type="search" id="buscar-diario" placeholder="Buscar ingeniero, proyecto o fase…" aria-label="Buscar ingeniero, proyecto o fase…"></div></div>
       <div id="informe-diario"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+      <nav class="paginador" id="pag-diario" aria-label="Paginación de ejecución de hoy" hidden></nav>
     </div>
   </section>
 
@@ -263,13 +273,17 @@
 
       <div class="card">
         <div class="card-title">Horas por actividad</div>
+        <div class="card-tools"><div class="buscador"><input type="search" id="buscar-act" placeholder="Buscar actividad o fase…" aria-label="Buscar actividad o fase…"></div></div>
         <div id="act-bars"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+        <nav class="paginador" id="pag-act" aria-label="Paginación de horas por actividad" hidden></nav>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">Resumen por ingeniero del periodo</div>
+      <div class="card-tools"><div class="buscador"><input type="search" id="buscar-mensual" placeholder="Buscar ingeniero, proyecto o fase…" aria-label="Buscar ingeniero, proyecto o fase…"></div></div>
       <div id="informe-mensual"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+      <nav class="paginador" id="pag-mensual" aria-label="Paginación del resumen por ingeniero" hidden></nav>
     </div>
   </section>
 
@@ -379,6 +393,34 @@ function textoPeriodo(r){
   return modoFiltro === 'rango' ? `Del ${fechaCO(r.desde)} al ${fechaCO(r.hasta)}` : `${meses[r.mes]} ${r.anio}`;
 }
 
+
+// ---------- Listas del Dashboard con buscador y paginación ----------
+function crearLista(clave, cfg) {
+  const st = { datos: [] };
+  const idBuscar = 'buscar-' + clave;
+  st.pag = new IC.Paginador({
+    controles: 'pag-' + clave, ancla: cfg.id, porPagina: cfg.porPagina, nombre: cfg.nombre,
+    dibujar: pagina => {
+      const cont = document.getElementById(cfg.id);
+      if (!pagina.length) {
+        const q = document.getElementById(idBuscar).value.trim();
+        cont.innerHTML = q ? IC.sinResultados(q, idBuscar, () => st.filtrar(), cfg.colspan)
+          : (cfg.colspan ? `<tr><td colspan="${cfg.colspan}" class="loading-text">${cfg.vacio}</td></tr>` : `<div class="loading-text">${cfg.vacio}</div>`);
+        return;
+      }
+      cont.innerHTML = pagina.map((r, i) => cfg.item(r, i)).join('');
+    }
+  });
+  st.filtrar = conservar => {
+    const q = document.getElementById(idBuscar).value.trim();
+    st.pag.textoBuscado = q;
+    st.pag.actualizar(st.datos.filter(r => IC.coincide(r, q, cfg.campos)), conservar === true);
+  };
+  st.cargar = d => { st.datos = d || []; st.filtrar(); };
+  IC.buscador(idBuscar, () => st.filtrar());
+  return st;
+}
+
 async function cargarResumen() {
   const r = rango();
   const data = await consultar('resumen_general', r);
@@ -472,12 +514,7 @@ async function cargarHorasDept() {
   });
 }
 
-async function cargarCargaIngenieros() {
-  // Acumulado hasta hoy: no depende del filtro del periodo
-  const data = await consultar('carga_ingenieros');
-  const container = document.getElementById('ing-list');
-  if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos</div>'; return; }
-  container.innerHTML = data.map((ing, idx) => {
+function itemCarga(ing, idx) {
     const proyectadas = parseFloat(ing.horas_proyectadas_total)||0;
     const ejecutadas  = parseFloat(ing.horas_ejecutadas_acum ?? ing.horas_ejecutadas_mes)||0;
     const porEjecutar = Math.max(proyectadas - ejecutadas, 0);
@@ -511,24 +548,26 @@ async function cargarCargaIngenieros() {
         </div>
       </div>
     </div>`;
-  }).join('');
+}
+const listaCarga = crearLista('carga', { id:'ing-list', porPagina:6, nombre:'ingenieros', vacio:'Sin datos', campos:['ingeniero','cargo'], item: itemCarga });
+
+async function cargarCargaIngenieros() {
+  // Acumulado hasta hoy: no depende del filtro del periodo
+  const data = await consultar('carga_ingenieros');
+  const container = document.getElementById('ing-list');
+  listaCarga.cargar(data);
 }
 
-async function cargarHorasActividad() {
-  const data = await consultar('horas_por_actividad', rango());
-  const container = document.getElementById('act-bars');
-  if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos este período</div>'; return; }
-  const max = Math.max(...data.map(d=>parseFloat(d.horas_reales)||0));
+let actStats = { max: 0, total: 0 };
+function itemActividad(d) {
   const tipoLabels = {proyecto:'Proyecto',reunion:'Reunión',capacitacion:'Capacitación',administrativo:'Administrativo',otro:'Otro'};
   const tipoColors = {proyecto:'var(--azul-medio)',reunion:'var(--azul)',capacitacion:'var(--alerta)',administrativo:'var(--rojo)',otro:'var(--tinta-suave)'};
-  const totalHoras = data.reduce((s,d)=>s+parseFloat(d.horas_reales||0),0);
-  container.innerHTML = data.map(d => {
-    const h = parseFloat(d.horas_reales)||0;
-    const pct = max ? Math.round(h/max*100) : 0;
-    const pctTotal = totalHoras ? Math.round(h/totalHoras*100) : 0;
-    const col = tipoColors[d.actividad]||'var(--azul-medio)';
-    const label = tipoLabels[d.actividad]||d.actividad;
-    return `<div style="margin-bottom:12px;">
+  const h = parseFloat(d.horas_reales)||0;
+  const pct = actStats.max ? Math.round(h/actStats.max*100) : 0;
+  const pctTotal = actStats.total ? Math.round(h/actStats.total*100) : 0;
+  const col = tipoColors[d.actividad]||'var(--azul-medio)';
+  const label = tipoLabels[d.actividad]||d.actividad;
+  return `<div style="margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:13px;font-weight:500;color:var(--tinta);">${label}</span>
@@ -543,15 +582,19 @@ async function cargarHorasActividad() {
         <div style="width:${pct}%;height:100%;background:${col};border-radius:3px;transition:width .4s;"></div>
       </div>
     </div>`;
-  }).join('');
+}
+const listaAct = crearLista('act', { id:'act-bars', porPagina:10, nombre:'actividades', vacio:'Sin datos este período', campos:['actividad'], item: itemActividad });
+
+async function cargarHorasActividad() {
+  const data = await consultar('horas_por_actividad', rango());
+  // Máximo y total sobre TODAS las actividades del periodo, no solo la página
+  actStats = { max: Math.max(0, ...data.map(d=>parseFloat(d.horas_reales)||0)), total: data.reduce((s,d)=>s+(parseFloat(d.horas_reales)||0),0) };
+  listaAct.cargar(data);
 }
 
-async function cargarProyectadoVsReal() {
-  const data = await consultar('proyectado_vs_real');
-  const tbody = document.getElementById('tabla-proyectado');
-  if(!data.length) { tbody.innerHTML='<tr><td colspan="8" class="loading-text">Sin datos con horas proyectadas</td></tr>'; return; }
+function itemAvance(p) {
   const tipoLabels = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};
-  tbody.innerHTML = data.map(p => {
+
     const proy = parseFloat(p.horas_proyectadas)||0;
     const real = parseFloat(p.horas_reales)||0;
     const avance = parseFloat(p.porcentaje_avance)||0;
@@ -588,7 +631,14 @@ async function cargarProyectadoVsReal() {
       <td style="font-family:var(--fuente-titulo);white-space:nowrap;">${porEjecutar}</td>
       <td style="font-family:var(--fuente-titulo);white-space:nowrap;">${desviacion}</td>
     </tr>`;
-  }).join('');
+}
+const listaAvance = crearLista('avance', { id:'tabla-proyectado', porPagina:10, nombre:'proyectos', colspan:8, vacio:'Sin datos con horas proyectadas',
+  campos:['proyecto','complejidad','tipo_proyecto','departamento_solicitante', p => ({externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Edición de planos',otros:'Otros'})[p.tipo_proyecto]], item: itemAvance });
+
+async function cargarProyectadoVsReal() {
+  const data = await consultar('proyectado_vs_real');
+  const tbody = document.getElementById('tabla-proyectado');
+  listaAvance.cargar(data);
 }
 
 
@@ -659,42 +709,25 @@ document.addEventListener('click', e => {
   if(e.target === document.getElementById('modal-detalle')) cerrarDetalle();
 });
 
-let _diarioData = [];
-let _diarioPage = 0;
-const _diarioPageSize = 5;
-
-async function cargarInformeDiario() {
-  _diarioData = [];
-  _diarioPage = 0;
-  try {
-    const res = await fetch(IC.API+'informe-diario', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_diario'})});
-    const d = await res.json();
-    _diarioData = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
-  } catch(e) { _diarioData = []; }
-  renderInformeDiario();
+// Agrupa registros por ingeniero: un elemento por ingeniero, con sus registros adentro
+function agruparPorIngeniero(data, campoHoras) {
+  const m = {};
+  data.forEach(r => {
+    if (!m[r.ingeniero]) m[r.ingeniero] = { nombre: r.ingeniero, cargo: r.cargo, total: 0, registros: [] };
+    m[r.ingeniero].total += parseFloat(r[campoHoras])||0;
+    m[r.ingeniero].registros.push(r);
+  });
+  return Object.values(m);
 }
+const textoRegistros = g => g.registros.map(r => [r.proyecto, r.fase, r.tarea, r.tipo].filter(Boolean).join(' ')).join(' ');
 
-function renderInformeDiario() {
-  const container = document.getElementById('informe-diario');
-  if(!_diarioData.length) { container.innerHTML='<div class="loading-text">No hay registros hoy</div>'; return; }
+function itemDiario(g) {
+  const nombre = g.nombre, ing = g;
   const tipoLabels = {proyecto:'Proyecto',reunion:'Reunión',capacitacion:'Capacitación',administrativo:'Admin',otro:'Otro'};
   const tipoColors = {proyecto:'var(--azul-medio)',reunion:'var(--azul)',capacitacion:'var(--alerta)',administrativo:'var(--rojo)',otro:'var(--tinta-suave)'};
   const tipoProy = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};
 
-  // Group by ingeniero
-  const ingMap = {};
-  _diarioData.forEach(r => {
-    if(!ingMap[r.ingeniero]) ingMap[r.ingeniero] = {cargo: r.cargo, total: 0, registros: []};
-    ingMap[r.ingeniero].total += parseFloat(r.horas_reales)||0;
-    ingMap[r.ingeniero].registros.push(r);
-  });
 
-  const entries = Object.entries(ingMap);
-  const start = _diarioPage * _diarioPageSize;
-  const pageEntries = entries.slice(start, start + _diarioPageSize);
-  const total = entries.length;
-
-  let html = pageEntries.map(([nombre, ing]) => {
     const regsHtml = ing.registros.map(r => `
       <div style="display:grid;grid-template-columns:1fr auto;gap:4px;padding:6px 0;border-bottom:1px solid var(--acero);">
         <div>
@@ -727,54 +760,24 @@ function renderInformeDiario() {
       </div>
       ${regsHtml}
     </div>`;
-  }).join('');
-
-  // Pagination
-  if(total > _diarioPageSize) {
-    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-      <span style="font-size:12px;color:var(--tinta-suave);">${start+1}-${Math.min(start+_diarioPageSize,total)} de ${total} ingenieros</span>
-      <div style="display:flex;gap:6px;">
-        ${_diarioPage > 0 ? `<button onclick="_diarioPage--;renderInformeDiario();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
-        ${start+_diarioPageSize < total ? `<button onclick="_diarioPage++;renderInformeDiario();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
-      </div>
-    </div>`;
-  }
-
-  container.innerHTML = html;
 }
+const listaDiario = crearLista('diario', { id:'informe-diario', porPagina:5, nombre:'ingenieros', vacio:'No hay registros hoy', campos:['nombre','cargo', textoRegistros], item: itemDiario });
 
-async function cargarInformeMensual() {
+async function cargarInformeDiario() {
   let data = [];
   try {
-    const res = await fetch(IC.API+'informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual', ...rango()})});
-    const d = await res.json();
-    data = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
+    const res = await fetch(IC.API+'informe-diario', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_diario'})});
+    data = IC.lista(await res.text());
   } catch(e) { data = []; }
-  const container = document.getElementById('informe-mensual');
-  if(!data.length) { container.innerHTML='<div class="loading-text">Sin datos este mes</div>'; return; }
+  listaDiario.cargar(agruparPorIngeniero(data, 'horas_reales'));
+}
+
+function itemMensual(g) {
+  const nombre = g.nombre, ing = g;
   const tipoLabels = {proyecto:'Proyecto',reunion:'Reunión',capacitacion:'Capacitación',administrativo:'Admin',otro:'Otro'};
   const tipoProy = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};
   
-  // Agrupar por ingeniero
-  const ingMap = {};
-  data.forEach(r => {
-    if(!ingMap[r.ingeniero]) ingMap[r.ingeniero] = {cargo: r.cargo, total: 0, proyectos: {}};
-    ingMap[r.ingeniero].total += parseFloat(r.horas_totales)||0;
-    const key = r.proyecto||r.tipo;
-    if(!ingMap[r.ingeniero].proyectos[key]) ingMap[r.ingeniero].proyectos[key] = {tipo_proyecto: r.tipo_proyecto, tipo: r.tipo, fases: [], total: 0};
-    ingMap[r.ingeniero].proyectos[key].total += parseFloat(r.horas_totales)||0;
-    if(r.fase) ingMap[r.ingeniero].proyectos[key].fases.push({fase: r.fase, horas: parseFloat(r.horas_totales)||0, registros: r.registros});
-  });
 
-  const ingEntries = Object.entries(ingMap);
-  // Store for pagination
-  window._mensualData = ingEntries;
-  window._mensualPage = window._mensualPage || 0;
-  const mStart = window._mensualPage * 5;
-  const mEntries = ingEntries.slice(mStart, mStart + 5);
-  const mTotal = ingEntries.length;
-
-  let html = mEntries.map(([nombre, ing]) => {
     const proyHtml = Object.entries(ing.proyectos).map(([pNombre, p]) => {
       const fasesHtml = p.fases.map(f => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 4px 12px;border-left:2px solid var(--borde);">
@@ -807,25 +810,32 @@ async function cargarInformeMensual() {
         </div>
         <div style="text-align:right;">
           <div style="font-size:18px;font-weight:700;font-family:var(--fuente-titulo);color:var(--azul);">${ing.total.toFixed(1)}h</div>
-          <div style="font-size:10px;color:var(--tinta-suave);">este mes</div>
+          <div style="font-size:10px;color:var(--tinta-suave);">en el periodo</div>
         </div>
       </div>
       ${proyHtml}
     </div>`;
-  }).join('');
+}
+const listaMensual = crearLista('mensual', { id:'informe-mensual', porPagina:5, nombre:'ingenieros', vacio:'Sin datos en este periodo',
+  campos:['nombre','cargo', g => Object.entries(g.proyectos).map(([k,p]) => k+' '+p.fases.map(f=>f.fase).join(' ')).join(' ')], item: itemMensual });
 
-  // Mensual pagination
-  if(mTotal > 5) {
-    html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-      <span style="font-size:12px;color:var(--tinta-suave);">${mStart+1}-${Math.min(mStart+5,mTotal)} de ${mTotal} ingenieros</span>
-      <div style="display:flex;gap:6px;">
-        ${window._mensualPage > 0 ? `<button onclick="window._mensualPage--;cargarInformeMensual();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">← Ant</button>` : ''}
-        ${mStart+5 < mTotal ? `<button onclick="window._mensualPage++;cargarInformeMensual();" style="background:var(--acero);border:1px solid var(--borde);color:var(--tinta);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Sig →</button>` : ''}
-      </div>
-    </div>`;
-  }
-
-  container.innerHTML = html;
+async function cargarInformeMensual() {
+  let data = [];
+  try {
+    const res = await fetch(IC.API+'informe-mensual', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion:'informe_mensual', ...rango()})});
+    data = IC.lista(await res.text());
+  } catch(e) { data = []; }
+  // Agrupar por ingeniero y proyecto
+  const ingMap = {};
+  data.forEach(r => {
+    if(!ingMap[r.ingeniero]) ingMap[r.ingeniero] = {nombre: r.ingeniero, cargo: r.cargo, total: 0, proyectos: {}};
+    ingMap[r.ingeniero].total += parseFloat(r.horas_totales)||0;
+    const key = r.proyecto||r.tipo;
+    if(!ingMap[r.ingeniero].proyectos[key]) ingMap[r.ingeniero].proyectos[key] = {tipo_proyecto: r.tipo_proyecto, tipo: r.tipo, fases: [], total: 0};
+    ingMap[r.ingeniero].proyectos[key].total += parseFloat(r.horas_totales)||0;
+    if(r.fase) ingMap[r.ingeniero].proyectos[key].fases.push({fase: r.fase, horas: parseFloat(r.horas_totales)||0, registros: r.registros});
+  });
+  listaMensual.cargar(Object.values(ingMap));
 }
 
 const TIPO_LABELS_ING = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};

@@ -134,6 +134,7 @@
   @media (max-width:760px){.filtro-periodo .btn{margin-left:0;width:100%;}.stats-periodo{grid-template-columns:1fr !important;}}
   #panel-actual .stats-row{grid-template-columns:repeat(5,1fr);}
   @media (max-width:760px){#panel-actual .stats-row{grid-template-columns:repeat(2,1fr);}}
+  .fila-mala{box-shadow:inset 3px 0 0 var(--rojo);background:var(--rojo-pal) !important;}
 </style>
 <link rel="stylesheet" href="assets/estilos.css">
 <script src="assets/app.js"></script>
@@ -189,10 +190,10 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Proyecto</th><th>Tipo</th><th>Fases</th><th>Proyectado</th><th>Real</th><th>Avance</th><th>Desviación</th></tr>
+              <tr><th>Proyecto</th><th>Tipo</th><th>Fases</th><th>Proyectado</th><th>Real</th><th>Avance</th><th>Por ejecutar</th><th title="Solo para proyectos completados">Desviación</th></tr>
             </thead>
             <tbody id="tabla-proyectado">
-              <tr><td colspan="7" class="loading-text"><span class="spinner"></span>Cargando...</td></tr>
+              <tr><td colspan="8" class="loading-text"><span class="spinner"></span>Cargando...</td></tr>
             </tbody>
           </table>
         </div>
@@ -550,16 +551,26 @@ async function cargarHorasActividad() {
 async function cargarProyectadoVsReal() {
   const data = await consultar('proyectado_vs_real');
   const tbody = document.getElementById('tabla-proyectado');
-  if(!data.length) { tbody.innerHTML='<tr><td colspan="7" class="loading-text">Sin datos con horas proyectadas</td></tr>'; return; }
+  if(!data.length) { tbody.innerHTML='<tr><td colspan="8" class="loading-text">Sin datos con horas proyectadas</td></tr>'; return; }
   const tipoLabels = {externo:'Externo',interno:'Interno',desarrollo_producto:'Desarrollo',licitacion:'Licitación',edicion_planos:'Ed.Planos',otros:'Otros'};
   tbody.innerHTML = data.map(p => {
-    const desv = parseFloat(p.desviacion)||0;
-    const pctDesv = parseFloat(p.porcentaje_desviacion)||0;
+    const proy = parseFloat(p.horas_proyectadas)||0;
+    const real = parseFloat(p.horas_reales)||0;
     const avance = parseFloat(p.porcentaje_avance)||0;
-    const diffClass = desv > 0 ? 'diff-pos' : desv < 0 ? 'diff-neg' : 'diff-ok';
-    const diffText = desv > 0 ? `+${desv}h` : desv < 0 ? `${desv}h` : '0h';
-    const avanceColor = avance >= 100 ? '#7F0000' : avance >= 75 ? '#B35C00' : '#00274D';
-    return `<tr style="cursor:pointer;" onclick="verDetalle(${p.id||0}, '${(p.proyecto||'').replace(/'/g,"\'")}', '${p.tipo_proyecto||''}', '${p.complejidad||''}', ${p.horas_proyectadas||0}, ${p.horas_reales||0}, ${avance})">
+    const r2 = n => Math.round(n*100)/100;
+    const completado = p.estado === 'completado';
+    const sePaso = real > proy && proy > 0;
+    // Por ejecutar: lo que falta. Si ya se pasó, se marca como alerta.
+    const porEjecutar = sePaso
+      ? `<span class="diff-pos">Se pasó ${r2(real-proy)}h</span>`
+      : (completado ? '0h' : `${r2(proy-real)}h`);
+    // Desviación: solo tiene sentido cuando el proyecto terminó (real − proyectado)
+    const desv = r2(real - proy);
+    const desviacion = completado
+      ? (desv > 0 ? `<span class="diff-pos">+${desv}h</span>` : desv < 0 ? `<span class="diff-neg">${desv}h</span>` : '<span class="diff-ok">0h</span>')
+      : '<span style="color:var(--tinta-suave);" title="Se calcula cuando el proyecto esté completado">—</span>';
+    const avanceColor = sePaso ? '#7F0000' : avance >= 75 ? '#B35C00' : '#00274D';
+    return `<tr class="${sePaso?'fila-mala':''}" style="cursor:pointer;" onclick="verDetalle(${p.id||0}, '${(p.proyecto||'').replace(/'/g,"\'")}', '${p.tipo_proyecto||''}', '${p.complejidad||''}', ${p.horas_proyectadas||0}, ${p.horas_reales||0}, ${avance})">
       <td>
         <div style="font-weight:500;font-size:13px;">${p.proyecto}</div>
         <div style="font-size:10px;color:var(--tinta-suave);">${p.complejidad||''}</div>
@@ -570,13 +581,14 @@ async function cargarProyectadoVsReal() {
       <td style="font-family:var(--fuente-titulo);">${p.horas_reales||0}h</td>
       <td>
         <div style="display:flex;align-items:center;gap:6px;">
-          <div style="flex:1;height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
+          <div style="flex:1;min-width:50px;height:6px;background:var(--acero);border-radius:3px;overflow:hidden;">
             <div style="width:${Math.min(avance,100)}%;height:100%;background:${avanceColor};border-radius:3px;"></div>
           </div>
           <span style="font-size:11px;font-family:var(--fuente-titulo);color:${avanceColor};min-width:35px;">${avance}%</span>
         </div>
       </td>
-      <td class="${diffClass}">${diffText}</td>
+      <td style="font-family:var(--fuente-titulo);white-space:nowrap;">${porEjecutar}</td>
+      <td style="font-family:var(--fuente-titulo);white-space:nowrap;">${desviacion}</td>
     </tr>`;
   }).join('');
 }

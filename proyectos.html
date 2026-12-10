@@ -121,6 +121,12 @@
   .ing-gestion-horas{font-size:12px;font-family:var(--fuente-titulo);color:var(--alerta);margin-right:12px;}
   .btn-desasignar{background:transparent;border:1px solid var(--rojo);color:var(--rojo);padding:5px 10px;font-size:12px;border-radius:6px;cursor:pointer;font-family:var(--fuente);}
   .btn-desasignar:hover{background:rgba(127,0,0,.1);}
+  .horas-proy{border:1px solid var(--borde);border-radius:var(--radio);padding:.6rem .75rem;margin-bottom:12px;font-size:.85rem;}
+  .horas-proy.horas-pasado{border-color:var(--rojo);background:var(--rojo-pal);border-left-width:4px;}
+  .horas-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:6px;font-variant-numeric:tabular-nums;}
+  .horas-barra{position:relative;height:8px;background:var(--acero);border:1px solid var(--borde);border-radius:4px;overflow:hidden;}
+  .horas-barra>div{position:absolute;inset:0 auto 0 0;}
+  .horas-pie{margin-top:4px;color:var(--tinta-suave);font-variant-numeric:tabular-nums;}
 </style>
 <link rel="stylesheet" href="assets/estilos.css">
 <script src="assets/app.js"></script>
@@ -399,10 +405,14 @@ async function cargarTipos() {
 
 async function cargar() {
   try {
-    const [dataP, dataI] = await Promise.all([
+    const [dataP, dataI, dataAv] = await Promise.all([
       llamarAPI(API, 'listar'),
-      llamarAPI(API_ING, 'listar')
+      llamarAPI(API_ING, 'listar'),
+      IC.post('dashboard', {accion:'proyectado_vs_real'}).catch(() => [])
     ]);
+    // Horas acumuladas por proyecto (mismo dato del Dashboard, pestaña Estado actual)
+    avanceProy = {};
+    IC.lista(dataAv).forEach(a => { avanceProy[a.id] = a; });
     proyectos = Array.isArray(dataP) ? dataP : (dataP.data ? [].concat(dataP.data) : []);
     ingenieros = Array.isArray(dataI) ? dataI : (dataI.data ? [].concat(dataI.data) : []);
     await cargarTipos();
@@ -418,6 +428,28 @@ function actualizarStats() {
   document.getElementById('stat-curso').textContent = proyectos.filter(p=>p.estado==='en_curso').length;
   document.getElementById('stat-cot').textContent = proyectos.filter(p=>p.estado==='cotizacion').length;
   document.getElementById('stat-comp').textContent = proyectos.filter(p=>p.estado==='completado').length;
+}
+
+let avanceProy = {};
+
+function bloqueHoras(p) {
+  const a = avanceProy[p.id];
+  if (!a) return '';
+  const proy = parseFloat(a.horas_proyectadas)||0, real = parseFloat(a.horas_reales)||0;
+  if (!proy && !real) return '';
+  const r2 = n => Math.round(n*100)/100;
+  const pct = proy ? Math.round(real/proy*1000)/10 : 0;
+  const sePaso = proy > 0 && real > proy;
+  const color = sePaso ? 'var(--rojo)' : pct >= 75 ? 'var(--alerta)' : 'var(--azul)';
+  const pie = sePaso
+    ? `<span style="color:var(--rojo);font-weight:600;">Se pasó ${r2(real-proy)}h de lo proyectado</span>`
+    : `<span>Por ejecutar <b>${r2(proy-real)}h</b></span>`;
+  return `<div class="horas-proy${sePaso?' horas-pasado':''}">
+      <div class="horas-top"><span class="info-label" style="margin:0;">Horas</span>
+        <span><b>${r2(real)}h</b> ejecutadas de <b>${r2(proy)}h</b> · <b style="color:${color};">${pct}%</b></span></div>
+      <div class="horas-barra" role="img" aria-label="${r2(real)} de ${r2(proy)} horas"><div style="width:${Math.min(pct,100)}%;background:${color};"></div></div>
+      <div class="horas-pie">${pie}</div>
+    </div>`;
 }
 
 function renderCards(lista) {
@@ -452,6 +484,7 @@ function renderCards(lista) {
           <div class="info-value">${formatFecha(p.fecha_fin_estimada)}</div>
         </div>
       </div>
+      ${bloqueHoras(p)}
       <div class="card-ingenieros">
         <div class="ing-label">Ingenieros asignados</div>
         <div class="ing-chips">

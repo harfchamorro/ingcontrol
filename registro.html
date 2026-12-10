@@ -277,13 +277,18 @@ async function cargarInicial() {
     ingenieros = parseData(dataI).filter(i=>i.activo==1);
     registros = parseData(dataR);
 
+    // Al recargar se conserva el ingeniero escogido (no se borra después de cada registro)
     const selIng = document.getElementById('f-ingeniero');
+    const ingAntes = selIng.value;
     selIng.innerHTML = '<option value="">Seleccionar ingeniero...</option>' +
       ingenieros.map(i=>`<option value="${i.id}">${i.nombre} ${i.apellido}</option>`).join('');
+    if (ingAntes) selIng.value = ingAntes;
 
     const filtroIng = document.getElementById('filtro-ing');
+    const filtroAntes = filtroIng.value;
     filtroIng.innerHTML = '<option value="">Todos los ingenieros</option>' +
       ingenieros.map(i=>`<option value="${i.id}">${i.nombre} ${i.apellido}</option>`).join('');
+    if (filtroAntes) filtroIng.value = filtroAntes;
 
     filtrar(true);
     actualizarStats();
@@ -372,7 +377,14 @@ async function onProyectoChange() {
       selFase.disabled = true;
     } else {
       selFase.innerHTML = '<option value="">Seleccionar fase...</option>' +
-        fasesActuales.map(f=>`<option value="${f.id}" data-estimadas="${f.horas_estimadas||0}" data-reales="${f.horas_reales||0}" data-estado="${f.estado}">${f.orden}. ${f.nombre}</option>`).join('');
+        fasesActuales.map(f=>{
+          const est = parseFloat(f.horas_estimadas)||0, real = parseFloat(f.horas_reales)||0;
+          const r1 = n => Math.round(n*10)/10;
+          const nota = !est ? '' : real >= est
+            ? (real > est ? ` — completada, se pasó ${r1(real-est)}h (${r1(real)} de ${r1(est)}h)` : ` — completada (${r1(real)} de ${r1(est)}h)`)
+            : ` — quedan ${r1(est-real)}h de ${r1(est)}h`;
+          return `<option value="${f.id}" data-estimadas="${est}" data-reales="${real}" data-nombre="${(f.nombre||'').replace(/"/g,'&quot;')}" data-estado="${f.estado}">${f.orden}. ${f.nombre}${nota}</option>`;
+        }).join('');
       selFase.disabled = false;
       actualizarSteps(3);
     }
@@ -450,8 +462,8 @@ function setTipo(tipo, btn) {
 }
 
 function actualizarStats() {
-  const hoy = new Date().toISOString().split('T')[0];
-  const semana = new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0];
+  const hoy = fechaLocal(new Date());
+  const semana = fechaLocal(new Date(Date.now() - 7*24*60*60*1000));
   const mes = new Date().getMonth();
   const anio = new Date().getFullYear();
   const horasHoy = registros.filter(r=>r.fecha?.startsWith(hoy)).reduce((s,r)=>s+parseFloat(r.horas_reales||0),0);
@@ -530,6 +542,24 @@ async function guardar() {
   const proyId = tipoActual === 'proyecto' ? parseInt(document.getElementById('f-proyecto').value) : null;
   const faseId = tipoActual === 'proyecto' ? parseInt(document.getElementById('f-fase').value) : null;
 
+  // Aviso si con estas horas la fase pasa de lo programado (total de la fase, todos los ingenieros)
+  if (faseId) {
+    const opt = document.getElementById('f-fase').selectedOptions[0];
+    const est = parseFloat(opt.getAttribute('data-estimadas')) || 0;
+    const real = parseFloat(opt.getAttribute('data-reales')) || 0;
+    const nombre = opt.getAttribute('data-nombre') || 'seleccionada';
+    const r1 = n => Math.round(n*100)/100;
+    if (est > 0 && real + horas > est) {
+      const yaCompleta = real >= est;
+      const msg = (yaCompleta
+          ? `La fase «${nombre}» ya completó sus ${r1(est)} h programadas (lleva ${r1(real)} h registradas).`
+          : `La fase «${nombre}» tiene ${r1(est)} h programadas y lleva ${r1(real)} h registradas (quedan ${r1(est-real)} h).`)
+        + `\n\nCon estas ${r1(horas)} h quedaría en ${r1(real+horas)} h: ${r1(real+horas-est)} h por encima de lo programado.`
+        + `\n\n¿Deseas registrarlas de todas formas?`;
+      if (!confirm(msg)) { toast('No se registró. Puedes ajustar las horas o escoger otra fase.','error'); return; }
+    }
+  }
+
   const datos = {
     ingeniero_id: parseInt(ingId),
     fecha,
@@ -546,9 +576,12 @@ async function guardar() {
     document.getElementById('f-horas').value='';
     document.getElementById('f-tarea').value='';
     document.getElementById('f-notas').value='';
-    // Recargar fases para actualizar horas disponibles
-    if(faseId) onProyectoChange();
+    // Se conservan ingeniero, proyecto y fecha. Se limpian fase, tarea y horas
+    // (la lista de fases se recarga con las horas actualizadas y queda sin escoger).
+    if(faseId) await onProyectoChange();
     cargarInicial();
+    const selF = document.getElementById('f-fase');
+    if (selF && !selF.disabled) selF.focus();
   } catch(e) { toast('Error al registrar','error'); }
 }
 
@@ -559,7 +592,9 @@ function toast(msg,tipo='success') {
   setTimeout(()=>t.className='toast',3000);
 }
 
-document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+// Fecha local del computador (toISOString usa la hora UTC: después de las 7 p. m. en Colombia daba el día siguiente)
+function fechaLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+document.getElementById('f-fecha').value = fechaLocal(new Date());
 cargarInicial();
 </script>
 </body>

@@ -313,7 +313,9 @@
       </div>
     </div>
     <div style="font-size:11px;color:var(--tinta-suave);font-family:var(--fuente-titulo);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Detalle por proyecto y fase</div>
+    <div class="card-tools" style="margin:0 0 12px;"><div class="buscador"><input type="search" id="buscar-ingdet" placeholder="Buscar proyecto o fase…" aria-label="Buscar proyecto o fase"></div></div>
     <div id="ing-det-proyectos-list"><div class="loading-text"><span class="spinner"></span>Cargando...</div></div>
+    <nav class="paginador" id="pag-ingdet" aria-label="Paginación de proyectos del ingeniero" hidden></nav>
   </div>
 </div>
 
@@ -858,6 +860,8 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
   document.getElementById('ing-det-ejecutadas').textContent = ejecutadas+'h';
   document.getElementById('ing-det-proyectadas').textContent = proyectadas+'h';
   document.getElementById('ing-det-proyectos').textContent = proyectos;
+  document.getElementById('buscar-ingdet').value = '';
+  document.getElementById('pag-ingdet').hidden = true;
   document.getElementById('ing-det-proyectos-list').innerHTML = '<div class="loading-text"><span class="spinner"></span>Cargando...</div>';
   document.getElementById('modal-ing').classList.add('open');
 
@@ -872,10 +876,7 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
     data = Array.isArray(d) ? d : (d.data ? [].concat(d.data) : []);
   } catch(e) { data = []; }
 
-  if(!data.length) {
-    document.getElementById('ing-det-proyectos-list').innerHTML = '<div class="loading-text">No hay actividad registrada.</div>';
-    return;
-  }
+  if(!data.length) { listaIngDet.cargar([]); return; }
 
   // Agrupar por proyecto
   const proyMap = {};
@@ -893,7 +894,10 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
     }
   });
 
-  const html = Object.values(proyMap).map(p => {
+  listaIngDet.cargar(Object.values(proyMap));
+}
+
+function itemIngDet(p) {
     const totalProy = p.fases.reduce((s,f) => s + parseFloat(f.horas_ingeniero||0), 0);
     const todasFases = p.fases;
     
@@ -921,7 +925,7 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
         <div>
           <div style="font-size:14px;font-weight:600;color:var(--tinta);">${p.nombre}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:3px;">
-            <span style="font-size:10px;color:${estadoColor};text-transform:uppercase;letter-spacing:.04em;">${p.estado||''}</span>
+            <span style="font-size:10px;color:${estadoColor};text-transform:uppercase;letter-spacing:.04em;">${({en_curso:'En curso',cotizacion:'Cotización',pausado:'Pausado',completado:'Completado',cancelado:'Cancelado'})[p.estado]||p.estado||''}</span>
             ${p.tipo ? `<span style="font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(58,100,145,.15);color:var(--azul-medio);">${TIPO_LABELS_ING[p.tipo]||p.tipo}</span>` : ''}
           </div>
         </div>
@@ -932,10 +936,10 @@ async function verDetalleIng(ingId, ingNombre, ingCargo, ejecutadas, proyectadas
       </div>
       ${todasFases.length > 0 ? fasesHtml : '<div style="font-size:12px;color:var(--tinta-suave);padding:6px 0;">Sin fases definidas</div>'}
     </div>`;
-  }).join('');
-
-  document.getElementById('ing-det-proyectos-list').innerHTML = html;
 }
+// Ventana del ingeniero: 3 proyectos por página, cada uno completo con todas sus fases
+const listaIngDet = crearLista('ingdet', { id:'ing-det-proyectos-list', porPagina:3, nombre:'proyectos', vacio:'No hay actividad registrada.',
+  campos:['nombre', p => p.fases.map(f => f.fase).join(' '), p => ({en_curso:'En curso',cotizacion:'Cotización',pausado:'Pausado'})[p.estado]], item: itemIngDet });
 
 function cerrarDetalleIng() {
   document.getElementById('modal-ing').classList.remove('open');

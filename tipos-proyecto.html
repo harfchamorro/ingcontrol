@@ -271,7 +271,7 @@ function renderPanel() {
         <button class="btn btn-sm" id="btn-edit-${f.id}" onclick="editarFase(${f.id})" title="Editar horas">✏️</button>
         <button class="btn btn-save btn-sm" id="btn-${f.id}" onclick="guardarFase(${f.id})" style="display:none;">Guardar</button>
         <button class="btn btn-sm" id="btn-cancel-${f.id}" onclick="cancelarEdicion(${f.id})" style="display:none;">Cancelar</button>
-        <button class="btn btn-danger btn-sm" onclick="eliminarFase(${f.id},'${f.nombre}')">✕</button>
+        <button class="btn btn-danger btn-sm" onclick="eliminarFase(${f.id},'${String(f.nombre).replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">✕</button>
       </td>
     </tr>`;
   });

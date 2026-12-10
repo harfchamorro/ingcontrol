@@ -351,6 +351,7 @@ async function llamarAPI(url, accion, datos={}) {
 
 function formatCOP(n) { return '$'+Number(n||0).toLocaleString('es-CO'); }
 function formatFecha(f) { return f ? f.split('T')[0] : '—'; }
+function fechaCO(f) { if(!f) return '—'; const [a,m,d] = String(f).split('T')[0].split('-'); return `${d}/${m}/${a}`; }
 
 function badgeEstado(e) {
   const labels = {cotizacion:'Cotización',en_curso:'En curso',pausado:'Pausado',completado:'Completado',cancelado:'Cancelado'};
@@ -496,11 +497,11 @@ function renderCards(lista) {
         </div>
         <div class="info-item">
           <div class="info-label">Fecha inicio</div>
-          <div class="info-value">${formatFecha(p.fecha_inicio)}</div>
+          <div class="info-value">${fechaCO(p.fecha_inicio)}</div>
         </div>
         <div class="info-item">
           <div class="info-label">Fecha fin est.</div>
-          <div class="info-value">${formatFecha(p.fecha_fin_estimada)}</div>
+          <div class="info-value">${fechaCO(p.fecha_fin_estimada)}</div>
         </div>
       </div>
       ${bloqueHoras(p)}

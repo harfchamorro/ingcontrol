@@ -330,7 +330,11 @@ async function onIngenieroChange() {
       // Buscar si el nombre del ingeniero está en la lista
       const ing = ingenieros.find(i=>i.id==ingId);
       if(!ing) return false;
-      return p.ingenieros_asignados.includes(ing.nombre) || p.ingenieros_asignados.includes(ing.apellido);
+      // Solo proyectos abiertos, y el ingeniero por su nombre completo exacto
+      // (antes "JUAN" también encontraba a otro Juan, y salían proyectos cancelados o completados)
+      if (!['en_curso','cotizacion','pausado'].includes(p.estado)) return false;
+      const completo = IC.normalizar(`${ing.nombre} ${ing.apellido}`);
+      return p.ingenieros_asignados.split(',').some(n => IC.normalizar(n) === completo);
     });
 
     if(!asignados.length) {
@@ -546,6 +550,23 @@ async function guardar() {
 
   const proyId = tipoActual === 'proyecto' ? parseInt(document.getElementById('f-proyecto').value) : null;
   const faseId = tipoActual === 'proyecto' ? parseInt(document.getElementById('f-fase').value) : null;
+
+  // Aviso si la fecha es futura
+  if (fecha > fechaLocal(new Date())) {
+    if (!confirm(`La fecha ${fecha.split('-').reverse().join('/')} es posterior a hoy.\n\n¿Deseas registrar las horas con esa fecha?`)) return;
+  }
+  // Aviso si el ingeniero pasa su jornada de ese día (horas de contrato, normalmente 8.75 h)
+  {
+    const ing = ingenieros.find(i => i.id == ingId);
+    const jornada = parseFloat(ing?.horas_contrato) || 8.75;
+    const yaDia = registros.filter(r => r.ingeniero_id == ingId && String(r.fecha).slice(0,10) === fecha)
+                           .reduce((s,r) => s + (parseFloat(r.horas_reales)||0), 0);
+    const r2 = n => Math.round(n*100)/100;
+    if (yaDia + horas > jornada) {
+      const nom = ing ? `${ing.nombre} ${ing.apellido}` : 'El ingeniero';
+      if (!confirm(`${nom} ya tiene ${r2(yaDia)} h registradas el ${fecha.split('-').reverse().join('/')}.\nCon estas ${r2(horas)} h quedaría en ${r2(yaDia+horas)} h, por encima de su jornada de ${r2(jornada)} h.\n\n¿Deseas registrarlas de todas formas?`)) return;
+    }
+  }
 
   // Aviso si con estas horas la fase pasa de lo programado (total de la fase, todos los ingenieros)
   if (faseId) {
